@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>点击消消乐</title>
+<title>点击消消乐 · 生肖萌萌萌消</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,20 +14,122 @@ body {
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
-    background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);
+    background: linear-gradient(180deg, #b9e6ff 0%, #ffe8c8 50%, #ffd1dc 100%);
     min-height: 100vh;
     overflow-x: hidden;
 }
 .hidden { display: none !important; }
+
+/* ================= 封面整图 ================= */
+#coverScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #b9e6ff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* 开始游戏透明热区（对应图片上的黄色大按钮） */
+.start-hotspot {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    transform: translateX(-50%);
+    width: 56%;
+    height: 10%;
+    border-radius: 999px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    z-index: 65;
+}
+.start-hotspot:active {
+    transform: translateX(-50%) scale(0.97);
+}
+
+/* 右上角设置 */
+.settings-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 70;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(255,255,255,.85);
+    font-size: 24px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.settings-btn:active { transform: scale(.92); }
+
+/* 底部登录入口 */
+.cover-login-hint {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 14px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7a2e00;
+    z-index: 65;
+}
+.cover-login-hint button {
+    background: rgba(255,255,255,.8);
+    border: 1px solid #ffb02e;
+    border-radius: 999px;
+    padding: 6px 14px;
+    color: #7a2e00;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* 登录浮层 */
+#loginScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 75;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.login-card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    text-align: center;
+}
+
+/* 游戏 */
 #game-board {
     display: grid;
     gap: clamp(4px, 1vw, 10px);
     padding: clamp(6px, 1.5vw, 14px);
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(12px);
     border-radius: clamp(16px, 2vw, 26px);
     box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.8);
-    border: 2px solid rgba(255, 255, 255, 0.8);
+    border: 2px solid rgba(255, 255, 255, 0.9);
     width: 100%;
     max-width: min(92vw, 92vh, 640px);
     aspect-ratio: 1 / 1;
@@ -116,12 +218,22 @@ body {
 </head>
 <body class="flex flex-col items-center justify-center p-4">
 
-    <!-- ================= 登录首页 ================= -->
-    <div id="authScreen" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
-        <div class="bg-white/90 backdrop-blur-xl rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-white">
-            <div class="text-6xl mb-4">🎮</div>
-            <h1 class="text-3xl font-bold text-indigo-900 mb-2">点击消消乐</h1>
-            <p class="text-sm text-indigo-500 mb-6">登录后游戏进度自动保存到云端，换设备也能继续玩</p>
+    <!-- ================= 封面页 ================= -->
+    <div id="coverScreen">
+        <img src="cover.jpg" alt="点击消消乐" class="cover-img">
+        <button class="settings-btn" id="cover-settings-btn" title="设置">⚙️</button>
+        <button class="start-hotspot" id="start-game-btn" aria-label="开始游戏"></button>
+        <div class="cover-login-hint">
+            <button id="open-login-link">邮箱登录保存进度</button>
+        </div>
+    </div>
+
+    <!-- ================= 登录浮层 ================= -->
+    <div id="loginScreen" class="hidden">
+        <div class="login-card">
+            <div class="text-5xl mb-3">🎮</div>
+            <h2 class="text-2xl font-bold text-indigo-900 mb-1">登录保存进度</h2>
+            <p class="text-xs text-indigo-500 mb-5">使用邮箱注册或登录，进度云端同步</p>
 
             <input id="authEmail" type="email" placeholder="邮箱" autocomplete="email"
                 class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold mb-3">
@@ -129,17 +241,51 @@ body {
                 class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold mb-4"
                 onkeydown="if(event.key==='Enter')signIn()">
 
-            <button onclick="signIn()" class="game-btn w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl mb-3">
+            <button onclick="signIn()" class="game-btn w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold py-3.5 rounded-2xl mb-2">
                 登 录
             </button>
             <button onclick="signUp()" class="game-btn w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3 rounded-2xl mb-3">
                 注册新账号
             </button>
+            <div id="login-error" class="text-xs text-rose-500 font-semibold hidden mb-2"></div>
+            <button onclick="closeLogin()" class="text-xs text-gray-400 underline">暂不登录，先玩</button>
+        </div>
+    </div>
 
-            <div id="login-error" class="text-xs text-rose-500 font-semibold hidden mb-3"></div>
+    <!-- ================= 设置弹窗 ================= -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-[80] p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-indigo-100">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-indigo-900">⚙️ 声音设置</h2>
+                <button id="close-settings-btn" class="text-indigo-400 hover:text-indigo-700 font-bold text-2xl">✕</button>
+            </div>
 
-            <button onclick="enterGuestMode()" class="text-xs text-indigo-400 hover:text-indigo-600 font-semibold underline">
-                先随便玩玩（不保存进度）
+            <div class="space-y-4">
+                <label class="flex items-center justify-between bg-indigo-50 rounded-2xl px-4 py-3">
+                    <span class="font-bold text-indigo-800">音效开关</span>
+                    <input id="sound-toggle" type="checkbox" checked class="w-5 h-5 accent-indigo-600">
+                </label>
+
+                <div class="bg-indigo-50 rounded-2xl px-4 py-3">
+                    <div class="flex justify-between text-sm font-bold text-indigo-800 mb-2">
+                        <span>音量</span>
+                        <span id="volume-label">80%</span>
+                    </div>
+                    <input id="volume-slider" type="range" min="0" max="100" value="80" class="w-full accent-indigo-600">
+                </div>
+
+                <div class="bg-indigo-50 rounded-2xl px-4 py-3">
+                    <div class="text-sm font-bold text-indigo-800 mb-2">音色</div>
+                    <select id="instrument-select" class="w-full px-3 py-2 rounded-xl border border-indigo-200 text-indigo-900 font-semibold">
+                        <option value="piano">钢琴</option>
+                        <option value="bell">清脆铃音</option>
+                        <option value="soft">柔和</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="close-settings-btn2" class="game-btn w-full mt-5 bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 rounded-2xl">
+                保存并关闭
             </button>
         </div>
     </div>
@@ -162,8 +308,8 @@ body {
                     <button id="levels-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="选择关卡">
                         🗺️ 关卡
                     </button>
-                    <button id="sound-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-lg" title="开关音效">
-                        🔊
+                    <button id="game-settings-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-lg" title="设置">
+                        ⚙️
                     </button>
                 </div>
             </div>
@@ -282,8 +428,8 @@ const LEVELS = [
 ];
 
 const THEMES = [
+    ['🐭','🐮','🐯','🐰','🐲','🐍','🐴','🐐','🐵','🐔','🐶','🐷'],
     ['🍓', '💧', '🍏', '🍊', '🍇'],
-    ['🐶', '🐳', '🐸', '🐱', '🦄'],
     ['❤️', '💎', '🍀', '⭐', '🔮'],
 ];
 
@@ -295,6 +441,8 @@ let score = 0;
 let movesLeft = 15;
 let isAnimating = false;
 let soundEnabled = true;
+let volumeLevel = 80;
+let instrumentType = 'piano';
 let synth = null;
 
 const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
@@ -305,6 +453,7 @@ let currentUser = null;
 
 function showToast(msg, isErr = false) {
     const el = document.getElementById('login-error');
+    if (!el) return;
     el.textContent = msg;
     el.style.color = isErr ? '#e11d48' : '#4f46e5';
     el.classList.remove('hidden');
@@ -335,20 +484,22 @@ async function signOut() {
 }
 
 function showGamePage() {
-    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('coverScreen').classList.add('hidden');
     document.getElementById('appScreen').classList.remove('hidden');
 }
 
-function showLoginPage() {
-    document.getElementById('authScreen').classList.remove('hidden');
-    document.getElementById('appScreen').classList.add('hidden');
-}
-
-function enterGuestMode() {
+function startGameFromCover() {
     showGamePage();
     unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
     updateUserUI();
     startLevel(currentLevelIdx);
+}
+
+function openLogin() {
+    document.getElementById('loginScreen').classList.remove('hidden');
+}
+function closeLogin() {
+    document.getElementById('loginScreen').classList.add('hidden');
 }
 
 db.auth.onAuthStateChange(async (_event, session) => {
@@ -364,8 +515,7 @@ db.auth.onAuthStateChange(async (_event, session) => {
         await loadProgress();
         applyUserToGame();
         updateUserUI();
-        showGamePage();
-        startLevel(currentLevelIdx);
+        closeLogin();
     } else {
         currentUser = null;
         updateUserUI();
@@ -462,6 +612,39 @@ userChip.addEventListener('click', openLoginModal);
 closeLoginBtn.addEventListener('click', closeLoginModal);
 logoutBtn.addEventListener('click', signOut);
 
+document.getElementById('start-game-btn').addEventListener('click', startGameFromCover);
+document.getElementById('open-login-link').addEventListener('click', openLogin);
+
+function openSettings() {
+    document.getElementById('sound-toggle').checked = soundEnabled;
+    document.getElementById('volume-slider').value = volumeLevel;
+    document.getElementById('volume-label').textContent = volumeLevel + '%';
+    document.getElementById('instrument-select').value = instrumentType;
+    const modal = document.getElementById('settingsModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+function closeSettings() {
+    soundEnabled = document.getElementById('sound-toggle').checked;
+    volumeLevel = parseInt(document.getElementById('volume-slider').value, 10);
+    instrumentType = document.getElementById('instrument-select').value;
+    localStorage.setItem('clickMatchSound', soundEnabled ? '1' : '0');
+    localStorage.setItem('clickMatchVolume', String(volumeLevel));
+    localStorage.setItem('clickMatchInstrument', instrumentType);
+    initAudio(true);
+    const modal = document.getElementById('settingsModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+document.getElementById('cover-settings-btn').addEventListener('click', openSettings);
+document.getElementById('game-settings-btn').addEventListener('click', openSettings);
+document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
+document.getElementById('close-settings-btn2').addEventListener('click', closeSettings);
+document.getElementById('volume-slider').addEventListener('input', (e) => {
+    document.getElementById('volume-label').textContent = e.target.value + '%';
+});
+
 const boardEl = document.getElementById('game-board');
 const levelBadgeEl = document.getElementById('level-badge');
 const targetTextEl = document.getElementById('target-text');
@@ -473,7 +656,6 @@ const levelsBtn = document.getElementById('levels-btn');
 const levelsOverlay = document.getElementById('levels-overlay');
 const levelsGrid = document.getElementById('levels-grid');
 const closeLevelsBtn = document.getElementById('close-levels-btn');
-const soundBtn = document.getElementById('sound-btn');
 const hintBtn = document.getElementById('hint-btn');
 const themeBtn = document.getElementById('theme-btn');
 const restartBtn = document.getElementById('restart-btn');
@@ -487,16 +669,36 @@ const modalBonus = document.getElementById('modal-bonus');
 const modalRestartBtn = document.getElementById('modal-restart-btn');
 const modalNextBtn = document.getElementById('modal-next-btn');
 
-function initAudio() {
-    if (!synth && typeof Tone !== 'undefined') {
-        try {
-            synth = new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: 'triangle', partials: [1, 0.35, 0.12] },
-                envelope: { attack: 0.005, decay: 0.35, sustain: 0.08, release: 0.9 }
-            }).toDestination();
-            synth.volume.value = -8;
-        } catch (e) { console.warn(e); }
-    }
+function loadSettings() {
+    const s = localStorage.getItem('clickMatchSound');
+    if (s !== null) soundEnabled = s === '1';
+    const v = localStorage.getItem('clickMatchVolume');
+    if (v !== null) volumeLevel = parseInt(v, 10);
+    const ins = localStorage.getItem('clickMatchInstrument');
+    if (ins) instrumentType = ins;
+}
+loadSettings();
+
+function initAudio(force = false) {
+    if (synth && !force) return;
+    if (typeof Tone === 'undefined') return;
+    try {
+        let oscType = 'triangle';
+        let partials = [1, 0.35, 0.12];
+        if (instrumentType === 'bell') { oscType = 'sine'; partials = [1, 0.2]; }
+        if (instrumentType === 'soft') { oscType = 'sine'; partials = [1]; }
+        if (synth) { try { synth.dispose(); } catch (e) {} }
+        synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: oscType, partials },
+            envelope: {
+                attack: instrumentType === 'bell' ? 0.001 : 0.005,
+                decay: instrumentType === 'piano' ? 0.35 : 0.2,
+                sustain: instrumentType === 'soft' ? 0.2 : 0.08,
+                release: instrumentType === 'piano' ? 0.9 : 0.4
+            }
+        }).toDestination();
+        synth.volume.value = -24 + (volumeLevel / 100) * 24;
+    } catch (e) { console.warn('音频初始化失败', e); }
 }
 
 function playPopSound(count) {
@@ -824,11 +1026,6 @@ function closeModal() {
 
 levelsBtn.addEventListener('click', openLevelsModal);
 closeLevelsBtn.addEventListener('click', closeLevelsModal);
-
-soundBtn.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-});
 
 hintBtn.addEventListener('click', () => {
     if (isAnimating) return;
