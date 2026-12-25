@@ -111,7 +111,7 @@
             display: inline-flex; align-items: center; justify-content: center;
             font-size: 14px; font-weight: 700;
         }
-        .hidden-force { display: none !important; }
+        .is-hidden { display: none !important; }
     </style>
 </head>
 <body class="flex flex-col items-center justify-center p-4">
@@ -123,7 +123,7 @@
             <h1 class="text-3xl font-bold text-indigo-900 mb-2">点击消消乐</h1>
             <p class="text-sm text-indigo-500 mb-8">登录后游戏进度自动保存到云端，换设备也能继续玩</p>
 
-            <button onclick="loginWithGoogle()" class="game-btn w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center gap-3 text-base">
+            <button id="google-login-btn" type="button" class="game-btn w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center gap-3 text-base">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -132,16 +132,16 @@
                 </svg>
                 使用 Google 账号登录
             </button>
-            <div id="login-error" class="text-xs text-rose-500 font-semibold mt-3 hidden"></div>
+            <div id="login-error" class="text-xs text-rose-500 font-semibold mt-3 is-hidden"></div>
 
-            <button onclick="enterGuestMode()" class="mt-5 text-xs text-indigo-400 hover:text-indigo-600 font-semibold underline">
+            <button id="guest-btn" type="button" class="mt-5 text-xs text-indigo-500 hover:text-indigo-700 font-semibold underline">
                 先随便玩玩（不保存进度）
             </button>
         </div>
     </div>
 
     <!-- ================= 游戏主页面 ================= -->
-    <div id="game-page" class="w-full flex-col items-center hidden-force">
+    <div id="game-page" class="w-full flex-col items-center is-hidden">
         <div class="w-full max-w-[640px] flex flex-col gap-3 mb-4">
             <div class="flex items-center justify-between">
                 <div>
@@ -151,7 +151,7 @@
                     <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
+                    <button id="user-chip" class="game-btn is-hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
                         <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
                         <span id="user-name" class="max-w-[70px] truncate">玩家</span>
                     </button>
@@ -206,7 +206,7 @@
     </div>
 
     <!-- 游戏结束/过关弹窗 -->
-    <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm is-hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-indigo-100 transform transition-all scale-95 opacity-0" id="modal-content">
             <div id="modal-emoji" class="text-6xl mb-3">🎉</div>
             <h2 id="modal-title" class="text-2xl font-bold text-indigo-900 mb-2">没有可消除的了</h2>
@@ -214,13 +214,13 @@
             <div class="bg-indigo-50 rounded-2xl p-4 mb-6">
                 <div class="text-xs font-semibold text-indigo-400 uppercase">本局最终得分</div>
                 <div id="modal-score" class="text-4xl font-bold text-indigo-900 mt-1">0</div>
-                <div id="modal-bonus" class="text-xs font-bold text-emerald-600 mt-1 hidden">+0 步数奖励！</div>
+                <div id="modal-bonus" class="text-xs font-bold text-emerald-600 mt-1 is-hidden">+0 步数奖励！</div>
             </div>
             <div class="flex gap-2">
                 <button id="modal-restart-btn" class="game-btn flex-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3.5 rounded-2xl text-base">
                     重玩本关
                 </button>
-                <button id="modal-next-btn" class="game-btn flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl text-base hidden">
+                <button id="modal-next-btn" class="game-btn flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl text-base is-hidden">
                     下一关 →
                 </button>
             </div>
@@ -228,7 +228,7 @@
     </div>
 
     <!-- 关卡选择弹窗 -->
-    <div id="levels-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div id="levels-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm is-hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-indigo-100">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">🗺️ 选择关卡</h2>
@@ -239,7 +239,7 @@
     </div>
 
     <!-- 账号弹窗 -->
-    <div id="login-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div id="login-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm is-hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-indigo-100">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">👤 账号</h2>
@@ -293,9 +293,6 @@
         let soundEnabled = true;
         let synth = null;
 
-        // ==========================================
-        // Supabase 配置
-        // ==========================================
         const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -303,16 +300,16 @@
         let currentUser = null;
 
         function showGamePage() {
-            document.getElementById('login-page').classList.add('hidden-force');
+            document.getElementById('login-page').classList.add('is-hidden');
             const gp = document.getElementById('game-page');
-            gp.classList.remove('hidden-force');
+            gp.classList.remove('is-hidden');
             gp.classList.add('flex');
         }
 
         function showLoginPage() {
-            document.getElementById('login-page').classList.remove('hidden-force');
+            document.getElementById('login-page').classList.remove('is-hidden');
             const gp = document.getElementById('game-page');
-            gp.classList.add('hidden-force');
+            gp.classList.add('is-hidden');
             gp.classList.remove('flex');
         }
 
@@ -326,17 +323,24 @@
         async function loginWithGoogle() {
             const el = document.getElementById('login-error');
             el.textContent = '正在跳转到 Google...';
-            el.classList.remove('hidden');
-            const { error } = await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: 'https://echomill.github.io/battle/'
+            el.classList.remove('is-hidden');
+            try {
+                const { error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.origin + window.location.pathname
+                    }
+                });
+                if (error) {
+                    el.textContent = error.message || '登录失败';
                 }
-            });
-            if (error) {
-                el.textContent = error.message;
+            } catch (e) {
+                el.textContent = e.message || '网络错误';
             }
         }
+
+        document.getElementById('google-login-btn').addEventListener('click', loginWithGoogle);
+        document.getElementById('guest-btn').addEventListener('click', enterGuestMode);
 
         supabase.auth.onAuthStateChange(async (event, session) => {
             if (session?.user) {
@@ -422,12 +426,12 @@
             const userName = document.getElementById('user-name');
             const userAvatar = document.getElementById('user-avatar');
             if (currentUser) {
-                userChip.classList.remove('hidden');
+                userChip.classList.remove('is-hidden');
                 userChip.classList.add('flex');
                 userName.textContent = currentUser.username;
                 userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
             } else {
-                userChip.classList.add('hidden');
+                userChip.classList.add('is-hidden');
                 userChip.classList.remove('flex');
             }
         }
@@ -445,12 +449,12 @@
                 loggedInProgress.textContent =
                     `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
             }
-            loginOverlay.classList.remove('hidden');
+            loginOverlay.classList.remove('is-hidden');
             loginOverlay.classList.add('flex');
         }
 
         function closeLoginModal() {
-            loginOverlay.classList.add('hidden');
+            loginOverlay.classList.add('is-hidden');
             loginOverlay.classList.remove('flex');
         }
 
@@ -739,11 +743,11 @@
                 modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
                 modalDesc.textContent = movesLeft > 0 ? `还剩 ${movesLeft} 步，太厉害了！` : '压哨达标，惊险过关！';
                 modalBonus.textContent = `+${bonus} 剩余步数奖励！`;
-                modalBonus.classList.toggle('hidden', bonus <= 0);
+                modalBonus.classList.toggle('is-hidden', bonus <= 0);
                 modalScore.textContent = score;
 
-                if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('hidden');
-                else modalNextBtn.classList.add('hidden');
+                if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('is-hidden');
+                else modalNextBtn.classList.add('is-hidden');
 
                 playWinSound();
                 openModal();
@@ -754,9 +758,9 @@
                 modalEmoji.textContent = '😢';
                 modalTitle.textContent = '步数用完啦';
                 modalDesc.textContent = `距离目标还差 ${cfg.target - score} 分，再试一次吧！`;
-                modalBonus.classList.add('hidden');
+                modalBonus.classList.add('is-hidden');
                 modalScore.textContent = score;
-                modalNextBtn.classList.add('hidden');
+                modalNextBtn.classList.add('is-hidden');
                 syncProgressToUser(true);
                 openModal();
                 return;
@@ -788,20 +792,23 @@
                 btn.innerHTML = isUnlocked
                     ? `<div class="text-lg">${cfg.level}</div><div class="text-[10px] opacity-80">${cfg.target}分</div>`
                     : `<div class="text-lg">🔒</div><div class="text-[10px]">${cfg.level}</div>`;
-                if (isUnlocked) btn.addEventListener('click', () => startLevel(idx));
+                if (isUnlocked) btn.addEventListener('click', () => {
+                    startLevel(idx);
+                    closeLevelsModal();
+                });
                 levelsGrid.appendChild(btn);
             });
-            levelsOverlay.classList.remove('hidden');
+            levelsOverlay.classList.remove('is-hidden');
             levelsOverlay.classList.add('flex');
         }
 
         function closeLevelsModal() {
-            levelsOverlay.classList.add('hidden');
+            levelsOverlay.classList.add('is-hidden');
             levelsOverlay.classList.remove('flex');
         }
 
         function openModal() {
-            modalOverlay.classList.remove('hidden');
+            modalOverlay.classList.remove('is-hidden');
             modalOverlay.classList.add('flex');
             setTimeout(() => {
                 modalContent.classList.remove('scale-95', 'opacity-0');
@@ -813,7 +820,7 @@
             modalContent.classList.remove('scale-100', 'opacity-100');
             modalContent.classList.add('scale-95', 'opacity-0');
             setTimeout(() => {
-                modalOverlay.classList.add('hidden');
+                modalOverlay.classList.add('is-hidden');
                 modalOverlay.classList.remove('flex');
             }, 150);
         }
@@ -847,13 +854,19 @@
         modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
         modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
 
-        // 启动检查
+        // 页面加载后：先检查是否刚完成 OAuth 回调，再决定显示登录页还是游戏页
         window.addEventListener('DOMContentLoaded', async () => {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.user) {
-                // 已登录直接进游戏（onAuthStateChange 也会触发）
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session?.user) {
+                    showGamePage();
+                } else {
+                    showLoginPage();
+                }
+            } catch (e) {
+                console.warn('初始化 session 失败', e);
+                showLoginPage();
             }
-            // 如果未登录，默认显示登录页，等着用户点
         });
     </script>
 </body>
