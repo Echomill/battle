@@ -303,18 +303,18 @@ const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let currentUser = null;
-
         async function loginWithGoogle() {
+            const el = document.getElementById('login-error');
+            el.textContent = '正在跳转到 Google...';
+            el.classList.remove('hidden');
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: window.location.origin + window.location.pathname
+                    redirectTo: 'https://echomill.github.io/battle/'
                 }
             });
             if (error) {
-                const el = document.getElementById('login-error');
                 el.textContent = error.message;
-                el.classList.remove('hidden');
             }
         }
 
