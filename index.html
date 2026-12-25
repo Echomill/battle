@@ -104,11 +104,7 @@
         .game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
         .level-btn { transition: transform 0.12s ease; }
         .level-btn:active { transform: scale(0.92); }
-
-        /* 登录相关样式 */
-        #user-chip {
-            transition: all 0.2s ease;
-        }
+        #user-chip { transition: all 0.2s ease; }
         .avatar-dot {
             width: 26px; height: 26px; border-radius: 50%;
             display: inline-flex; align-items: center; justify-content: center;
@@ -128,11 +124,9 @@
                 <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
             </div>
             <div class="flex items-center gap-2">
-                <!-- 登录入口 -->
                 <button id="login-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="登录">
                     👤 登录
                 </button>
-                <!-- 已登录用户芯片 -->
                 <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
                     <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
                     <span id="user-name" class="max-w-[70px] truncate">玩家</span>
@@ -230,14 +224,22 @@
                 <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">👤 玩家登录</h2>
                 <button id="close-login-btn" class="text-indigo-400 hover:text-indigo-700 font-bold text-xl px-2">✕</button>
             </div>
-            <p class="text-xs text-indigo-500 mb-4">输入昵称即可登录，进度将保存在本机，下次打开自动恢复。</p>
-            <div class="space-y-3">
-                <input id="login-name-input" type="text" maxlength="12" placeholder="输入昵称，如：小明"
+            <p class="text-xs text-indigo-500 mb-4">登录后进度保存在服务器，换设备也能继续。</p>
+
+            <div id="login-form" class="space-y-3">
+                <input id="login-username" type="text" maxlength="20" placeholder="用户名"
                     class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold placeholder-indigo-300" />
+                <input id="login-password" type="password" maxlength="30" placeholder="密码（至少4位）"
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold placeholder-indigo-300" />
+                <div id="login-error" class="text-xs text-rose-500 font-semibold hidden"></div>
                 <button id="login-submit-btn" class="game-btn w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl">
-                    登录并继续游戏
+                    登录
+                </button>
+                <button id="register-submit-btn" class="game-btn w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3 rounded-2xl">
+                    注册新账号
                 </button>
             </div>
+
             <div id="logged-in-panel" class="hidden mt-4">
                 <div class="bg-indigo-50 rounded-2xl p-4 text-center">
                     <div class="text-xs font-semibold text-indigo-400 uppercase">当前登录</div>
@@ -290,94 +292,106 @@
         let synth = null;
 
         // ==========================================
-        // 登录系统（本地存储 + 多账号进度）
+        // 登录系统（对接用户后台）
         // ==========================================
-        const STORAGE_KEYS = {
-            users: 'clickMatchUsers',        // { [name]: { unlocked, bestScore, currentLevel } }
-            currentUser: 'clickMatchCurrentUser'
-        };
+        const API_BASE = 'http://localhost:3000';   // 生产环境改成你的域名
+        const TOKEN_KEY = 'clickMatchToken';
 
-        let currentUser = null; // { name, unlocked, bestScore, currentLevel }
+        let currentUser = null;   // { username, unlocked, bestScore, currentLevel }
+        let authToken = localStorage.getItem(TOKEN_KEY) || null;
 
-        function loadUsers() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '{}');
-            } catch (e) {
-                return {};
-            }
+        async function api(path, options = {}) {
+            const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+            if (authToken) headers.Authorization = `Bearer ${authToken}`;
+            const res = await fetch(API_BASE + path, { ...options, headers });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || `请求失败(${res.status})`);
+            return data;
         }
 
-        function saveUsers(users) {
-            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-        }
-
-        function loadCurrentUser() {
-            const name = localStorage.getItem(STORAGE_KEYS.currentUser);
-            if (!name) return null;
-            const users = loadUsers();
-            if (users[name]) {
-                return { name, ...users[name] };
-            }
-            // 兼容旧数据：旧版本只有 clickMatchUnlockedLevel
-            const oldUnlocked = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-            const legacy = { name, unlocked: oldUnlocked, bestScore: 0, currentLevel: 0 };
-            users[name] = legacy;
-            saveUsers(users);
-            return legacy;
-        }
-
-        function persistCurrentUser() {
-            if (!currentUser) return;
-            const users = loadUsers();
-            users[currentUser.name] = {
-                unlocked: currentUser.unlocked,
-                bestScore: currentUser.bestScore,
-                currentLevel: currentUser.currentLevel
-            };
-            saveUsers(users);
-            localStorage.setItem(STORAGE_KEYS.currentUser, currentUser.name);
-        }
-
-        function loginUser(name) {
-            const clean = (name || '').trim().slice(0, 12);
-            if (!clean) return false;
-            const users = loadUsers();
-            if (!users[clean]) {
-                users[clean] = { unlocked: 1, bestScore: 0, currentLevel: 0 };
-                saveUsers(users);
-            }
-            currentUser = { name: clean, ...users[clean] };
-            localStorage.setItem(STORAGE_KEYS.currentUser, clean);
-            // 同步到游戏变量
-            unlockedLevel = currentUser.unlocked || 1;
-            currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
+        async function loginUser(username, password) {
+            const data = await api('/api/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+            authToken = data.token;
+            localStorage.setItem(TOKEN_KEY, authToken);
+            currentUser = data.user;
+            applyUserToGame();
             updateUserUI();
             startLevel(currentLevelIdx);
             closeLoginModal();
             return true;
         }
 
+        async function registerUser(username, password) {
+            const data = await api('/api/register', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+            authToken = data.token;
+            localStorage.setItem(TOKEN_KEY, authToken);
+            currentUser = data.user;
+            applyUserToGame();
+            updateUserUI();
+            startLevel(currentLevelIdx);
+            closeLoginModal();
+            return true;
+        }
+
+        async function restoreSession() {
+            if (!authToken) return;
+            try {
+                const data = await api('/api/me');
+                currentUser = data.user;
+                applyUserToGame();
+                updateUserUI();
+            } catch (e) {
+                authToken = null;
+                localStorage.removeItem(TOKEN_KEY);
+            }
+        }
+
         function logoutUser() {
             currentUser = null;
-            localStorage.removeItem(STORAGE_KEYS.currentUser);
-            // 回退到访客模式（使用旧的 unlockedLevel 变量）
-            unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+            authToken = null;
+            localStorage.removeItem(TOKEN_KEY);
             updateUserUI();
             closeLoginModal();
             startLevel(currentLevelIdx);
         }
 
-        // 游戏进度变化时同步到当前用户
-        function syncProgressToUser() {
+        function applyUserToGame() {
             if (!currentUser) return;
-            if (unlockedLevel > currentUser.unlocked) {
-                currentUser.unlocked = unlockedLevel;
-            }
-            if (score > currentUser.bestScore) {
-                currentUser.bestScore = score;
-            }
+            unlockedLevel = currentUser.unlocked || 1;
+            currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
+        }
+
+        let progressTimer = null;
+        function syncProgressToUser(immediate = false) {
+            if (!currentUser || !authToken) return;
+            if (unlockedLevel > currentUser.unlocked) currentUser.unlocked = unlockedLevel;
+            if (score > currentUser.bestScore) currentUser.bestScore = score;
             currentUser.currentLevel = currentLevelIdx;
-            persistCurrentUser();
+
+            clearTimeout(progressTimer);
+            const send = async () => {
+                try {
+                    const data = await api('/api/progress', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            unlocked: currentUser.unlocked,
+                            bestScore: currentUser.bestScore,
+                            currentLevel: currentUser.currentLevel
+                        })
+                    });
+                    currentUser = data.user;
+                } catch (e) {
+                    console.warn('进度同步失败', e);
+                }
+            };
+            if (immediate) send();
+            else progressTimer = setTimeout(send, 800);
         }
 
         function updateUserUI() {
@@ -389,8 +403,8 @@
                 loginBtn.classList.add('hidden');
                 userChip.classList.remove('hidden');
                 userChip.classList.add('flex');
-                userName.textContent = currentUser.name;
-                userAvatar.textContent = currentUser.name.slice(0, 1).toUpperCase();
+                userName.textContent = currentUser.username;
+                userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
             } else {
                 loginBtn.classList.remove('hidden');
                 userChip.classList.add('hidden');
@@ -400,8 +414,12 @@
 
         // 登录弹窗控制
         const loginOverlay = document.getElementById('login-overlay');
-        const loginNameInput = document.getElementById('login-name-input');
+        const loginForm = document.getElementById('login-form');
+        const loginUsername = document.getElementById('login-username');
+        const loginPassword = document.getElementById('login-password');
         const loginSubmitBtn = document.getElementById('login-submit-btn');
+        const registerSubmitBtn = document.getElementById('register-submit-btn');
+        const loginError = document.getElementById('login-error');
         const loggedInPanel = document.getElementById('logged-in-panel');
         const loggedInName = document.getElementById('logged-in-name');
         const loggedInProgress = document.getElementById('logged-in-progress');
@@ -412,17 +430,18 @@
 
         function openLoginModal() {
             if (currentUser) {
-                // 已登录：显示账号面板
-                document.querySelector('#login-overlay .space-y-3').classList.add('hidden');
+                loginForm.classList.add('hidden');
                 loggedInPanel.classList.remove('hidden');
-                loggedInName.textContent = currentUser.name;
-                loggedInProgress.textContent = `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
+                loggedInName.textContent = currentUser.username;
+                loggedInProgress.textContent =
+                    `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
             } else {
-                // 未登录：显示输入框
-                document.querySelector('#login-overlay .space-y-3').classList.remove('hidden');
+                loginForm.classList.remove('hidden');
                 loggedInPanel.classList.add('hidden');
-                loginNameInput.value = '';
-                setTimeout(() => loginNameInput.focus(), 100);
+                loginError.classList.add('hidden');
+                loginUsername.value = '';
+                loginPassword.value = '';
+                setTimeout(() => loginUsername.focus(), 100);
             }
             loginOverlay.classList.remove('hidden');
             loginOverlay.classList.add('flex');
@@ -433,22 +452,46 @@
             loginOverlay.classList.remove('flex');
         }
 
+        function showLoginError(msg) {
+            loginError.textContent = msg;
+            loginError.classList.remove('hidden');
+        }
+
         loginBtn.addEventListener('click', openLoginModal);
         userChip.addEventListener('click', openLoginModal);
         closeLoginBtn.addEventListener('click', closeLoginModal);
 
-        loginSubmitBtn.addEventListener('click', () => {
-            const name = loginNameInput.value.trim();
-            if (!name) {
-                loginNameInput.style.borderColor = '#f43f5e';
-                setTimeout(() => { loginNameInput.style.borderColor = ''; }, 1200);
-                return;
+        loginSubmitBtn.addEventListener('click', async () => {
+            const u = loginUsername.value.trim();
+            const p = loginPassword.value;
+            if (!u || !p) return showLoginError('请输入用户名和密码');
+            loginSubmitBtn.disabled = true;
+            loginSubmitBtn.textContent = '登录中…';
+            try {
+                await loginUser(u, p);
+            } catch (e) {
+                showLoginError(e.message || '登录失败');
+            } finally {
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.textContent = '登录';
             }
-            loginUser(name);
         });
 
-        loginNameInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') loginSubmitBtn.click();
+        registerSubmitBtn.addEventListener('click', async () => {
+            const u = loginUsername.value.trim();
+            const p = loginPassword.value;
+            if (!u || !p) return showLoginError('请输入用户名和密码');
+            if (p.length < 4) return showLoginError('密码至少4位');
+            registerSubmitBtn.disabled = true;
+            registerSubmitBtn.textContent = '注册中…';
+            try {
+                await registerUser(u, p);
+            } catch (e) {
+                showLoginError(e.message || '注册失败');
+            } finally {
+                registerSubmitBtn.disabled = false;
+                registerSubmitBtn.textContent = '注册新账号';
+            }
         });
 
         logoutBtn.addEventListener('click', logoutUser);
@@ -480,6 +523,7 @@
         const modalBonus = document.getElementById('modal-bonus');
         const modalRestartBtn = document.getElementById('modal-restart-btn');
         const modalNextBtn = document.getElementById('modal-next-btn');
+
         // ==========================================
         // 音效系统（钢琴音色）
         // ==========================================
@@ -489,7 +533,7 @@
                     synth = new Tone.PolySynth(Tone.Synth, {
                         oscillator: {
                             type: 'triangle',
-                            partials: [1, 0.35, 0.12]   // 接近钢琴的泛音结构
+                            partials: [1, 0.35, 0.12]
                         },
                         envelope: {
                             attack: 0.005,
@@ -498,7 +542,7 @@
                             release: 0.9
                         }
                     }).toDestination();
-                    synth.volume.value = -8;        // 降低整体音量，避免刺耳
+                    synth.volume.value = -8;
                 } catch (e) { console.warn('音频初始化失败', e); }
             }
         }
@@ -507,11 +551,9 @@
             if (!soundEnabled || !synth) return;
             try {
                 if (Tone.context.state !== 'running') Tone.context.resume();
-                // 钢琴音阶：消除越多，音越高
                 const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
                 const idx = Math.min(count - 2, notes.length - 1);
                 synth.triggerAttackRelease(notes[Math.max(0, idx)], '8n');
-                // 大连击时叠加一个高八度的音，像钢琴和弦
                 if (count >= 5) {
                     setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 60);
                     setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 120);
@@ -522,9 +564,7 @@
         function playWinSound() {
             if (!soundEnabled || !synth) return;
             try {
-                // 上行琶音，钢琴终止式
-                const notes = ['C5', 'E5', 'G5', 'C6'];
-                notes.forEach((n, i) => {
+                ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
                     setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 120);
                 });
             } catch (e) {}
@@ -559,7 +599,6 @@
         }
 
         function initGame() {
-            // 优先恢复当前用户进度
             if (currentUser) {
                 unlockedLevel = currentUser.unlocked || 1;
                 startLevel(currentUser.currentLevel || 0);
@@ -680,7 +719,7 @@
                 renderBoard(true);
                 isAnimating = false;
                 checkGameStatus();
-                syncProgressToUser(); // 每次操作后同步
+                syncProgressToUser();
             }, 220);
         }
 
@@ -746,11 +785,9 @@
 
                 if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
                     unlockedLevel = cfg.level + 1;
-                    // 兼容旧存储
                     localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
                 }
-                // 同步用户进度
-                syncProgressToUser();
+                syncProgressToUser(true);
 
                 modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
                 modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
@@ -774,6 +811,7 @@
                 modalBonus.classList.add('hidden');
                 modalScore.textContent = score;
                 modalNextBtn.classList.add('hidden');
+                syncProgressToUser(true);
                 openModal();
                 return;
             }
@@ -867,16 +905,11 @@
         modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
 
         // ==========================================
-        // 启动：恢复登录状态与进度
+        // 启动：恢复登录会话与进度
         // ==========================================
-        window.onload = () => {
-            // 先恢复当前登录用户
-            currentUser = loadCurrentUser();
-            if (currentUser) {
-                unlockedLevel = currentUser.unlocked || 1;
-                currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
-            } else {
-                // 访客模式：兼容旧版解锁进度
+        window.onload = async () => {
+            await restoreSession();
+            if (!currentUser) {
                 unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
             }
             updateUserUI();
