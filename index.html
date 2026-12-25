@@ -48,11 +48,26 @@ body {
     -webkit-user-drag: none;
 }
 
-/* 开始游戏透明热区 */
+/* 左上角设置（对应图里的齿轮+设置） */
+.settings-btn {
+    position: absolute;
+    top: 2.2%;
+    left: 4%;
+    z-index: 70;
+    width: 13%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.settings-btn:active { transform: scale(.92); }
+
+/* 开始游戏透明热区（对应图里中间偏下的黄色大按钮） */
 .start-hotspot {
     position: absolute;
     left: 50%;
-    bottom: 6%;
+    bottom: 18%;
     transform: translateX(-50%);
     width: 58%;
     height: 10%;
@@ -66,44 +81,36 @@ body {
     transform: translateX(-50%) scale(0.97);
 }
 
-/* 右上角设置（贴着图片右上角） */
-.settings-btn {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 70;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 2px solid #fff;
-    background: rgba(255,255,255,.88);
-    font-size: 20px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,.18);
-}
-.settings-btn:active { transform: scale(.92); }
-
-/* 邮箱登录（放在齿轮下面） */
+/* 底部蓝色“登录邮箱”透明热区 */
 .cover-login-hint {
     position: absolute;
-    top: 62px;
-    right: 10px;
+    left: 50%;
+    bottom: 5.5%;
+    transform: translateX(-50%);
     z-index: 65;
-    text-align: right;
-}
-.cover-login-hint button {
-    background: rgba(255,255,255,.88);
-    border: 1px solid #ffb02e;
-    border-radius: 999px;
-    padding: 5px 10px;
-    color: #7a2e00;
-    font-size: 11px;
-    font-weight: 800;
+    width: 32%;
+    height: 6%;
+    border: 0;
+    background: transparent;
     cursor: pointer;
-    box-shadow: 0 3px 8px rgba(0,0,0,.12);
+    border-radius: 999px;
 }
+.cover-login-hint:active { transform: translateX(-50%) scale(0.96); }
+
+/* 左下奖杯 + 右下礼物：待开发占位（不绑定任何功能，点按只给提示） */
+.trophy-hotspot, .gift-hotspot {
+    position: absolute;
+    bottom: 2.5%;
+    width: 15%;
+    height: 12%;
+    border-radius: 16px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    z-index: 64;
+}
+.trophy-hotspot { left: 2%; }
+.gift-hotspot { right: 2%; }
 
 /* 登录浮层 */
 #loginScreen {
@@ -229,13 +236,24 @@ body {
     <div id="coverScreen">
         <div class="cover-wrap">
             <img src="cover.jpg" alt="点击消消乐" class="cover-img">
-            <button class="settings-btn" id="cover-settings-btn" title="设置">⚙️</button>
-            <div class="cover-login-hint">
-                <button id="open-login-link">邮箱登录保存进度</button>
-            </div>
+
+            <!-- 左上设置 -->
+            <button class="settings-btn" id="cover-settings-btn" title="设置"></button>
+
+            <!-- 开始游戏 -->
             <button class="start-hotspot" id="start-game-btn" aria-label="开始游戏"></button>
+
+            <!-- 底部登录邮箱 -->
+            <button class="cover-login-hint" id="open-login-link" aria-label="登录邮箱"></button>
+
+            <!-- 奖杯、礼物：待开发，只提示 -->
+            <button class="trophy-hotspot" id="trophy-btn" aria-label="奖杯（待开发）"></button>
+            <button class="gift-hotspot" id="gift-btn" aria-label="礼物（待开发）"></button>
         </div>
     </div>
+
+    <!-- 全局小提示 -->
+    <div id="global-toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-black/75 text-white px-4 py-2 rounded-full text-sm font-bold z-[99] hidden"></div>
 
     <!-- ================= 登录浮层 ================= -->
     <div id="loginScreen" class="hidden">
@@ -460,6 +478,14 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 
+function showGlobalToast(msg) {
+    const el = document.getElementById('global-toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 2000);
+}
+
 function showToast(msg, isErr = false) {
     const el = document.getElementById('login-error');
     if (!el) return;
@@ -525,6 +551,7 @@ db.auth.onAuthStateChange(async (_event, session) => {
         applyUserToGame();
         updateUserUI();
         closeLogin();
+        showGlobalToast('已登录：' + currentUser.username);
     } else {
         currentUser = null;
         updateUserUI();
@@ -623,6 +650,14 @@ logoutBtn.addEventListener('click', signOut);
 
 document.getElementById('start-game-btn').addEventListener('click', startGameFromCover);
 document.getElementById('open-login-link').addEventListener('click', openLogin);
+
+// 奖杯和礼物：待开发
+document.getElementById('trophy-btn').addEventListener('click', () => {
+    showGlobalToast('🏆 奖杯功能待开发');
+});
+document.getElementById('gift-btn').addEventListener('click', () => {
+    showGlobalToast('🎁 礼物功能待开发');
+});
 
 function openSettings() {
     document.getElementById('sound-toggle').checked = soundEnabled;
