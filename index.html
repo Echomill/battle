@@ -63,14 +63,14 @@ body {
 }
 .settings-btn:active { transform: scale(.92); }
 
-/* 开始游戏透明热区：盖住图里的黄色大按钮 */
+/* 开始游戏透明热区 */
 .start-hotspot {
     position: absolute;
     left: 50%;
-    bottom: 15.5%;
+    bottom: 15%;
     transform: translateX(-50%);
-    width: 62%;
-    height: 12%;
+    width: 64%;
+    height: 13%;
     border-radius: 999px;
     background: transparent;
     border: 0;
@@ -86,10 +86,10 @@ body {
 .cover-login-hint {
     position: absolute;
     left: 50%;
-    bottom: 4.5%;
+    bottom: 4%;
     transform: translateX(-50%);
     z-index: 65;
-    width: 34%;
+    width: 36%;
     height: 7%;
     border: 0;
     background: transparent;
@@ -162,6 +162,24 @@ body {
     box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.4);
 }
+
+/* 图片方块样式（金色边框+大头贴） */
+.tile-img {
+    background: #fff9e6;
+    border: 2px solid #e8b04a;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 3px 0 #b37a1e, 0 4px 8px rgba(0,0,0,0.15);
+}
+.tile-img .tile-face {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    display: block;
+    pointer-events: none;
+}
+
 .tile:active { transform: scale(0.92); }
 .tile.highlight {
     transform: scale(1.06);
@@ -449,8 +467,18 @@ const LEVELS = [
     { level: 12, target: 4200, moves: 30, colors: 5 },
 ];
 
+// 图片方块主题
+const IMAGE_THEME = [
+    'tile_mouse.jpg',
+    'tile_tiger.jpg',
+    'tile_rabbit.jpg',
+    'tile_dog.jpg',
+    'tile_pig.jpg',
+    'tile_dragon.jpg'
+];
+
 const THEMES = [
-    ['🐭','🐮','🐯','🐰','🐲','🐍','🐴','🐐','🐵','🐔','🐶','🐷'],
+    IMAGE_THEME,
     ['🍓', '💧', '🍏', '🍊', '🍇'],
     ['❤️', '💎', '🍀', '⭐', '🔮'],
 ];
@@ -507,7 +535,6 @@ async function signIn() {
     if (!email || !password) return showToast('请输入邮箱和密码', true);
     const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) return showToast(error.message, true);
-    // 登录成功后直接进游戏
     closeLogin();
     showGamePage();
     unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
@@ -521,6 +548,7 @@ async function signOut() {
     hasLoggedInOnce = false;
     updateUserUI();
     showLoginPage();
+    openLogin();
 }
 
 function showGamePage() {
@@ -533,7 +561,6 @@ function showLoginPage() {
     document.getElementById('appScreen').classList.add('hidden');
 }
 
-/* 点开始游戏：没登录就弹登录框；已登录直接进 */
 function startGameFromCover() {
     if (currentUser || hasLoggedInOnce) {
         showGamePage();
@@ -567,10 +594,7 @@ db.auth.onAuthStateChange(async (_event, session) => {
         applyUserToGame();
         updateUserUI();
         closeLogin();
-        // 若当前还在封面，登录后可以自动进入游戏，也可以等用户点开始
-        if (!document.getElementById('coverScreen').classList.contains('hidden')) {
-            // 保持在封面，用户可点开始
-        } else {
+        if (!document.getElementById('appScreen').classList.contains('hidden')) {
             startLevel(currentLevelIdx);
         }
     } else {
@@ -828,8 +852,14 @@ function renderBoard(animateDrop = false) {
             if (val === -1) {
                 tile.className = 'tile tile-empty';
             } else {
-                tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
-                tile.textContent = icons[val];
+                const item = icons[val];
+                if (typeof item === 'string' && item.endsWith('.jpg')) {
+                    tile.className = `tile tile-img ${animateDrop ? 'drop-in' : ''}`;
+                    tile.innerHTML = `<img src="${item}" alt="" class="tile-face">`;
+                } else {
+                    tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
+                    tile.textContent = item;
+                }
 
                 tile.addEventListener('mouseenter', () => {
                     if (isAnimating) return;
