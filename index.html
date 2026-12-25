@@ -48,13 +48,13 @@ body {
     -webkit-user-drag: none;
 }
 
-/* 左上角设置（对应图里的齿轮+设置） */
+/* 左上角设置 */
 .settings-btn {
     position: absolute;
     top: 2.2%;
     left: 4%;
     z-index: 70;
-    width: 13%;
+    width: 14%;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     border: 0;
@@ -63,33 +63,34 @@ body {
 }
 .settings-btn:active { transform: scale(.92); }
 
-/* 开始游戏透明热区（对应图里中间偏下的黄色大按钮） */
+/* 开始游戏透明热区：盖住图里的黄色大按钮 */
 .start-hotspot {
     position: absolute;
     left: 50%;
-    bottom: 18%;
+    bottom: 15.5%;
     transform: translateX(-50%);
-    width: 58%;
-    height: 10%;
+    width: 62%;
+    height: 12%;
     border-radius: 999px;
     background: transparent;
     border: 0;
     cursor: pointer;
-    z-index: 65;
+    z-index: 68;
 }
 .start-hotspot:active {
     transform: translateX(-50%) scale(0.97);
+    background: rgba(255,255,255,.15);
 }
 
 /* 底部蓝色“登录邮箱”透明热区 */
 .cover-login-hint {
     position: absolute;
     left: 50%;
-    bottom: 5.5%;
+    bottom: 4.5%;
     transform: translateX(-50%);
     z-index: 65;
-    width: 32%;
-    height: 6%;
+    width: 34%;
+    height: 7%;
     border: 0;
     background: transparent;
     cursor: pointer;
@@ -97,12 +98,12 @@ body {
 }
 .cover-login-hint:active { transform: translateX(-50%) scale(0.96); }
 
-/* 左下奖杯 + 右下礼物：待开发占位（不绑定任何功能，点按只给提示） */
+/* 左下奖杯 + 右下礼物：待开发 */
 .trophy-hotspot, .gift-hotspot {
     position: absolute;
     bottom: 2.5%;
-    width: 15%;
-    height: 12%;
+    width: 16%;
+    height: 13%;
     border-radius: 16px;
     background: transparent;
     border: 0;
@@ -237,16 +238,10 @@ body {
         <div class="cover-wrap">
             <img src="cover.jpg" alt="点击消消乐" class="cover-img">
 
-            <!-- 左上设置 -->
             <button class="settings-btn" id="cover-settings-btn" title="设置"></button>
-
-            <!-- 开始游戏 -->
             <button class="start-hotspot" id="start-game-btn" aria-label="开始游戏"></button>
-
-            <!-- 底部登录邮箱 -->
             <button class="cover-login-hint" id="open-login-link" aria-label="登录邮箱"></button>
 
-            <!-- 奖杯、礼物：待开发，只提示 -->
             <button class="trophy-hotspot" id="trophy-btn" aria-label="奖杯（待开发）"></button>
             <button class="gift-hotspot" id="gift-btn" aria-label="礼物（待开发）"></button>
         </div>
@@ -260,7 +255,7 @@ body {
         <div class="login-card">
             <div class="text-5xl mb-3">🎮</div>
             <h2 class="text-2xl font-bold text-indigo-900 mb-1">登录保存进度</h2>
-            <p class="text-xs text-indigo-500 mb-5">使用邮箱注册或登录，进度云端同步</p>
+            <p class="text-xs text-indigo-500 mb-5">首次进入需登录一次，之后自动保持登录</p>
 
             <input id="authEmail" type="email" placeholder="邮箱" autocomplete="email"
                 class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold mb-3">
@@ -477,6 +472,7 @@ const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
+let hasLoggedInOnce = false;
 
 function showGlobalToast(msg) {
     const el = document.getElementById('global-toast');
@@ -511,11 +507,20 @@ async function signIn() {
     if (!email || !password) return showToast('请输入邮箱和密码', true);
     const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) return showToast(error.message, true);
+    // 登录成功后直接进游戏
+    closeLogin();
+    showGamePage();
+    unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+    updateUserUI();
+    startLevel(currentLevelIdx);
 }
 
 async function signOut() {
     await db.auth.signOut();
-    location.reload();
+    currentUser = null;
+    hasLoggedInOnce = false;
+    updateUserUI();
+    showLoginPage();
 }
 
 function showGamePage() {
@@ -523,11 +528,21 @@ function showGamePage() {
     document.getElementById('appScreen').classList.remove('hidden');
 }
 
+function showLoginPage() {
+    document.getElementById('coverScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+}
+
+/* 点开始游戏：没登录就弹登录框；已登录直接进 */
 function startGameFromCover() {
-    showGamePage();
-    unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-    updateUserUI();
-    startLevel(currentLevelIdx);
+    if (currentUser || hasLoggedInOnce) {
+        showGamePage();
+        unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+        updateUserUI();
+        startLevel(currentLevelIdx);
+    } else {
+        openLogin();
+    }
 }
 
 function openLogin() {
@@ -547,13 +562,20 @@ db.auth.onAuthStateChange(async (_event, session) => {
             bestScore: 0,
             currentLevel: 0
         };
+        hasLoggedInOnce = true;
         await loadProgress();
         applyUserToGame();
         updateUserUI();
         closeLogin();
-        showGlobalToast('已登录：' + currentUser.username);
+        // 若当前还在封面，登录后可以自动进入游戏，也可以等用户点开始
+        if (!document.getElementById('coverScreen').classList.contains('hidden')) {
+            // 保持在封面，用户可点开始
+        } else {
+            startLevel(currentLevelIdx);
+        }
     } else {
         currentUser = null;
+        hasLoggedInOnce = false;
         updateUserUI();
     }
 });
@@ -651,7 +673,6 @@ logoutBtn.addEventListener('click', signOut);
 document.getElementById('start-game-btn').addEventListener('click', startGameFromCover);
 document.getElementById('open-login-link').addEventListener('click', openLogin);
 
-// 奖杯和礼物：待开发
 document.getElementById('trophy-btn').addEventListener('click', () => {
     showGlobalToast('🏆 奖杯功能待开发');
 });
