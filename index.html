@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>点击消消乐 - 益智消除游戏</title>
-    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Tone.js 用于生成清脆的游戏音效 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- 引入 Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -20,8 +17,6 @@
             min-height: 100vh;
             overflow-x: hidden;
         }
-
-        /* 棋盘网格容器 */
         #game-board {
             display: grid;
             gap: 4px;
@@ -36,8 +31,6 @@
             aspect-ratio: 1 / 1;
             position: relative;
         }
-
-        /* 单个方块样式 */
         .tile {
             display: flex;
             align-items: center;
@@ -50,27 +43,18 @@
             box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.4);
         }
-
-        .tile:active {
-            transform: scale(0.92);
-        }
-
-        /* 悬停高亮整组 */
+        .tile:active { transform: scale(0.92); }
         .tile.highlight {
             transform: scale(1.06);
             z-index: 10;
             filter: brightness(1.08);
             box-shadow: 0 0 0 3px #ffffff, 0 6px 12px rgba(0, 0, 0, 0.15);
         }
-
-        /* 不同图案的配色 */
-        .tile-0 { background: linear-gradient(145deg, #ff758c, #ff7eb3); } /* 草莓/红 */
-        .tile-1 { background: linear-gradient(145deg, #4facfe, #00f2fe); } /* 水滴/蓝 */
-        .tile-2 { background: linear-gradient(145deg, #43e97b, #38f9d7); } /* 苹果/绿 */
-        .tile-3 { background: linear-gradient(145deg, #f6d365, #fda085); } /* 橘子/黄 */
-        .tile-4 { background: linear-gradient(145deg, #a18cd1, #fbc2eb); } /* 葡萄/紫 */
-
-        /* 空白格 */
+        .tile-0 { background: linear-gradient(145deg, #ff758c, #ff7eb3); }
+        .tile-1 { background: linear-gradient(145deg, #4facfe, #00f2fe); }
+        .tile-2 { background: linear-gradient(145deg, #43e97b, #38f9d7); }
+        .tile-3 { background: linear-gradient(145deg, #f6d365, #fda085); }
+        .tile-4 { background: linear-gradient(145deg, #a18cd1, #fbc2eb); }
         .tile-empty {
             background: rgba(255, 255, 255, 0.2);
             box-shadow: none;
@@ -78,28 +62,17 @@
             cursor: default;
             pointer-events: none;
         }
-
-        /* 消除动画 */
         @keyframes popOut {
             0% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.25); opacity: 0.8; }
             100% { transform: scale(0); opacity: 0; }
         }
-        .pop-out {
-            animation: popOut 0.22s ease-out forwards;
-            pointer-events: none;
-        }
-
-        /* 掉落动画 */
+        .pop-out { animation: popOut 0.22s ease-out forwards; pointer-events: none; }
         @keyframes dropIn {
             0% { transform: translateY(-20px); opacity: 0.7; }
             100% { transform: translateY(0); opacity: 1; }
         }
-        .drop-in {
-            animation: dropIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-
-        /* 漂浮加分文字 */
+        .drop-in { animation: dropIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
         @keyframes floatUp {
             0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
             100% { transform: translate(-50%, -60px) scale(1.3); opacity: 0; }
@@ -114,8 +87,6 @@
             z-index: 50;
             animation: floatUp 0.75s ease-out forwards;
         }
-
-        /* 提示摇晃动画 */
         @keyframes hintShake {
             0%, 100% { transform: scale(1) rotate(0deg); }
             25% { transform: scale(1.1) rotate(-6deg); }
@@ -126,23 +97,22 @@
             box-shadow: 0 0 0 3px #facc15, 0 0 15px rgba(250, 204, 21, 0.8);
             z-index: 20;
         }
-
-        /* 按钮立体感 */
         .game-btn {
             transition: all 0.15s ease;
             box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
         }
-        .game-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
-        }
+        .game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
+        .level-btn { transition: transform 0.12s ease; }
+        .level-btn:active { transform: scale(0.92); }
 
-        /* 关卡按钮样式 */
-        .level-btn {
-            transition: transform 0.12s ease;
+        /* 登录相关样式 */
+        #user-chip {
+            transition: all 0.2s ease;
         }
-        .level-btn:active {
-            transform: scale(0.92);
+        .avatar-dot {
+            width: 26px; height: 26px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700;
         }
     </style>
 </head>
@@ -158,6 +128,15 @@
                 <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
             </div>
             <div class="flex items-center gap-2">
+                <!-- 登录入口 -->
+                <button id="login-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="登录">
+                    👤 登录
+                </button>
+                <!-- 已登录用户芯片 -->
+                <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
+                    <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
+                    <span id="user-name" class="max-w-[70px] truncate">玩家</span>
+                </button>
                 <button id="levels-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="选择关卡">
                     🗺️ 关卡
                 </button>
@@ -211,7 +190,7 @@
         </button>
     </div>
 
-    <!-- 游戏结束/过关自定义弹窗 (不使用 alert) -->
+    <!-- 游戏结束/过关弹窗 -->
     <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-indigo-100 transform transition-all scale-95 opacity-0" id="modal-content">
             <div id="modal-emoji" class="text-6xl mb-3">🎉</div>
@@ -244,9 +223,37 @@
         </div>
     </div>
 
+    <!-- 登录弹窗 -->
+    <div id="login-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-indigo-100">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">👤 玩家登录</h2>
+                <button id="close-login-btn" class="text-indigo-400 hover:text-indigo-700 font-bold text-xl px-2">✕</button>
+            </div>
+            <p class="text-xs text-indigo-500 mb-4">输入昵称即可登录，进度将保存在本机，下次打开自动恢复。</p>
+            <div class="space-y-3">
+                <input id="login-name-input" type="text" maxlength="12" placeholder="输入昵称，如：小明"
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold placeholder-indigo-300" />
+                <button id="login-submit-btn" class="game-btn w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl">
+                    登录并继续游戏
+                </button>
+            </div>
+            <div id="logged-in-panel" class="hidden mt-4">
+                <div class="bg-indigo-50 rounded-2xl p-4 text-center">
+                    <div class="text-xs font-semibold text-indigo-400 uppercase">当前登录</div>
+                    <div id="logged-in-name" class="text-lg font-bold text-indigo-900 mt-1">玩家</div>
+                    <div id="logged-in-progress" class="text-xs text-indigo-500 mt-1">最高通关：第 1 关</div>
+                </div>
+                <button id="logout-btn" class="game-btn w-full mt-3 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-3 rounded-2xl">
+                    退出登录
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ==========================================
-        // 游戏配置与关卡设计（类似 Candy Crush 的 12 个精选关卡）
+        // 游戏配置与关卡设计
         // ==========================================
         const ROWS = 8;
         const COLS = 8;
@@ -266,24 +273,189 @@
             { level: 12, target: 4200, moves: 30, colors: 5 },
         ];
 
-        // 图案主题库
         const THEMES = [
-            ['🍓', '💧', '🍏', '🍊', '🍇'], // 水果主题
-            ['🐶', '🐳', '🐸', '🐱', '🦄'], // 动物主题
-            ['❤️', '💎', '🍀', '⭐', '🔮'], // 宝石主题
+            ['🍓', '💧', '🍏', '🍊', '🍇'],
+            ['🐶', '🐳', '🐸', '🐱', '🦄'],
+            ['❤️', '💎', '🍀', '⭐', '🔮'],
         ];
 
         let currentThemeIdx = 0;
-        let currentLevelIdx = 0; // 当前关卡索引 (0 = 第1关)
-        let unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-        let board = []; // 二维数组存储图案索引 (0-4)，-1 表示空
+        let currentLevelIdx = 0;
+        let unlockedLevel = 1;
+        let board = [];
         let score = 0;
         let movesLeft = 15;
         let isAnimating = false;
         let soundEnabled = true;
         let synth = null;
 
+        // ==========================================
+        // 登录系统（本地存储 + 多账号进度）
+        // ==========================================
+        const STORAGE_KEYS = {
+            users: 'clickMatchUsers',        // { [name]: { unlocked, bestScore, currentLevel } }
+            currentUser: 'clickMatchCurrentUser'
+        };
+
+        let currentUser = null; // { name, unlocked, bestScore, currentLevel }
+
+        function loadUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+        }
+
+        function loadCurrentUser() {
+            const name = localStorage.getItem(STORAGE_KEYS.currentUser);
+            if (!name) return null;
+            const users = loadUsers();
+            if (users[name]) {
+                return { name, ...users[name] };
+            }
+            // 兼容旧数据：旧版本只有 clickMatchUnlockedLevel
+            const oldUnlocked = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+            const legacy = { name, unlocked: oldUnlocked, bestScore: 0, currentLevel: 0 };
+            users[name] = legacy;
+            saveUsers(users);
+            return legacy;
+        }
+
+        function persistCurrentUser() {
+            if (!currentUser) return;
+            const users = loadUsers();
+            users[currentUser.name] = {
+                unlocked: currentUser.unlocked,
+                bestScore: currentUser.bestScore,
+                currentLevel: currentUser.currentLevel
+            };
+            saveUsers(users);
+            localStorage.setItem(STORAGE_KEYS.currentUser, currentUser.name);
+        }
+
+        function loginUser(name) {
+            const clean = (name || '').trim().slice(0, 12);
+            if (!clean) return false;
+            const users = loadUsers();
+            if (!users[clean]) {
+                users[clean] = { unlocked: 1, bestScore: 0, currentLevel: 0 };
+                saveUsers(users);
+            }
+            currentUser = { name: clean, ...users[clean] };
+            localStorage.setItem(STORAGE_KEYS.currentUser, clean);
+            // 同步到游戏变量
+            unlockedLevel = currentUser.unlocked || 1;
+            currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
+            updateUserUI();
+            startLevel(currentLevelIdx);
+            closeLoginModal();
+            return true;
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.currentUser);
+            // 回退到访客模式（使用旧的 unlockedLevel 变量）
+            unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+            updateUserUI();
+            closeLoginModal();
+            startLevel(currentLevelIdx);
+        }
+
+        // 游戏进度变化时同步到当前用户
+        function syncProgressToUser() {
+            if (!currentUser) return;
+            if (unlockedLevel > currentUser.unlocked) {
+                currentUser.unlocked = unlockedLevel;
+            }
+            if (score > currentUser.bestScore) {
+                currentUser.bestScore = score;
+            }
+            currentUser.currentLevel = currentLevelIdx;
+            persistCurrentUser();
+        }
+
+        function updateUserUI() {
+            const loginBtn = document.getElementById('login-btn');
+            const userChip = document.getElementById('user-chip');
+            const userName = document.getElementById('user-name');
+            const userAvatar = document.getElementById('user-avatar');
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                userChip.classList.remove('hidden');
+                userChip.classList.add('flex');
+                userName.textContent = currentUser.name;
+                userAvatar.textContent = currentUser.name.slice(0, 1).toUpperCase();
+            } else {
+                loginBtn.classList.remove('hidden');
+                userChip.classList.add('hidden');
+                userChip.classList.remove('flex');
+            }
+        }
+
+        // 登录弹窗控制
+        const loginOverlay = document.getElementById('login-overlay');
+        const loginNameInput = document.getElementById('login-name-input');
+        const loginSubmitBtn = document.getElementById('login-submit-btn');
+        const loggedInPanel = document.getElementById('logged-in-panel');
+        const loggedInName = document.getElementById('logged-in-name');
+        const loggedInProgress = document.getElementById('logged-in-progress');
+        const logoutBtn = document.getElementById('logout-btn');
+        const closeLoginBtn = document.getElementById('close-login-btn');
+        const loginBtn = document.getElementById('login-btn');
+        const userChip = document.getElementById('user-chip');
+
+        function openLoginModal() {
+            if (currentUser) {
+                // 已登录：显示账号面板
+                document.querySelector('#login-overlay .space-y-3').classList.add('hidden');
+                loggedInPanel.classList.remove('hidden');
+                loggedInName.textContent = currentUser.name;
+                loggedInProgress.textContent = `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
+            } else {
+                // 未登录：显示输入框
+                document.querySelector('#login-overlay .space-y-3').classList.remove('hidden');
+                loggedInPanel.classList.add('hidden');
+                loginNameInput.value = '';
+                setTimeout(() => loginNameInput.focus(), 100);
+            }
+            loginOverlay.classList.remove('hidden');
+            loginOverlay.classList.add('flex');
+        }
+
+        function closeLoginModal() {
+            loginOverlay.classList.add('hidden');
+            loginOverlay.classList.remove('flex');
+        }
+
+        loginBtn.addEventListener('click', openLoginModal);
+        userChip.addEventListener('click', openLoginModal);
+        closeLoginBtn.addEventListener('click', closeLoginModal);
+
+        loginSubmitBtn.addEventListener('click', () => {
+            const name = loginNameInput.value.trim();
+            if (!name) {
+                loginNameInput.style.borderColor = '#f43f5e';
+                setTimeout(() => { loginNameInput.style.borderColor = ''; }, 1200);
+                return;
+            }
+            loginUser(name);
+        });
+
+        loginNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') loginSubmitBtn.click();
+        });
+
+        logoutBtn.addEventListener('click', logoutUser);
+
+        // ==========================================
         // DOM 元素引用
+        // ==========================================
         const boardEl = document.getElementById('game-board');
         const levelBadgeEl = document.getElementById('level-badge');
         const targetTextEl = document.getElementById('target-text');
@@ -310,7 +482,7 @@
         const modalNextBtn = document.getElementById('modal-next-btn');
 
         // ==========================================
-        // 音效系统 (使用 Tone.js)
+        // 音效系统
         // ==========================================
         function initAudio() {
             if (!synth && typeof Tone !== 'undefined') {
@@ -319,33 +491,23 @@
                         oscillator: { type: 'sine' },
                         envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
                     }).toDestination();
-                } catch (e) {
-                    console.warn('音频初始化失败', e);
-                }
+                } catch (e) { console.warn('音频初始化失败', e); }
             }
         }
-
         function playPopSound(count) {
             if (!soundEnabled || !synth) return;
             try {
                 if (Tone.context.state !== 'running') Tone.context.resume();
-                // 消除越多，音调越欢快
                 const baseNotes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
                 const noteIdx = Math.min(count - 2, baseNotes.length - 1);
                 synth.triggerAttackRelease(baseNotes[Math.max(0, noteIdx)], '16n');
-                if (count >= 5) {
-                    setTimeout(() => {
-                        synth.triggerAttackRelease('E6', '16n');
-                    }, 80);
-                }
-            } catch (e) { /* 忽略音频播放错误 */ }
+                if (count >= 5) setTimeout(() => synth.triggerAttackRelease('E6', '16n'), 80);
+            } catch (e) {}
         }
-
         function playWinSound() {
             if (!soundEnabled || !synth) return;
             try {
-                const notes = ['C5', 'E5', 'G5', 'C6'];
-                notes.forEach((n, i) => {
+                ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
                     setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 100);
                 });
             } catch (e) {}
@@ -362,7 +524,6 @@
             movesLeft = cfg.moves;
             isAnimating = false;
 
-            // 初始化网格（根据当前关卡的颜色数量生成）
             for (let r = 0; r < ROWS; r++) {
                 const row = [];
                 for (let c = 0; c < COLS; c++) {
@@ -371,7 +532,6 @@
                 board.push(row);
             }
 
-            // 设置网格 CSS 模板
             boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
             boardEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
 
@@ -382,10 +542,15 @@
         }
 
         function initGame() {
-            startLevel(currentLevelIdx);
+            // 优先恢复当前用户进度
+            if (currentUser) {
+                unlockedLevel = currentUser.unlocked || 1;
+                startLevel(currentUser.currentLevel || 0);
+            } else {
+                startLevel(currentLevelIdx);
+            }
         }
 
-        // 渲染棋盘 DOM
         function renderBoard(animateDrop = false) {
             boardEl.innerHTML = '';
             const icons = THEMES[currentThemeIdx];
@@ -403,28 +568,22 @@
                         tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
                         tile.textContent = icons[val];
 
-                        // 鼠标悬停高亮相连的方块
                         tile.addEventListener('mouseenter', () => {
                             if (isAnimating) return;
                             highlightGroup(r, c);
                         });
-                        tile.addEventListener('mouseleave', () => {
-                            clearHighlights();
-                        });
+                        tile.addEventListener('mouseleave', () => clearHighlights());
 
-                        // 点击 / 触摸消除
                         tile.addEventListener('click', () => {
                             initAudio();
                             handleTileClick(r, c);
                         });
                     }
-
                     boardEl.appendChild(tile);
                 }
             }
         }
 
-        // 使用 BFS (广度优先搜索) 查找上下左右相连的相同图案
         function findConnectedGroup(startR, startC) {
             const target = board[startR][startC];
             if (target === -1) return [];
@@ -433,13 +592,11 @@
             const queue = [[startR, startC]];
             const group = [];
             visited[startR][startC] = true;
-
             const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
             while (queue.length > 0) {
                 const [r, c] = queue.shift();
                 group.push([r, c]);
-
                 for (const [dr, dc] of dirs) {
                     const nr = r + dr;
                     const nc = c + dc;
@@ -451,16 +608,13 @@
                     }
                 }
             }
-
             return group;
         }
 
-        // 高亮相连组
         function highlightGroup(r, c) {
             clearHighlights();
             const group = findConnectedGroup(r, c);
             if (group.length < 2) return;
-
             group.forEach(([gr, gc]) => {
                 const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
                 if (el) el.classList.add('highlight');
@@ -473,14 +627,11 @@
             });
         }
 
-        // 处理点击事件
         function handleTileClick(r, c) {
             if (isAnimating) return;
             const group = findConnectedGroup(r, c);
 
-            // 必须至少 2 个相连才能消除
             if (group.length < 2) {
-                // 轻微抖动提示无法消除
                 const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
                 if (el) {
                     el.style.transform = 'scale(0.85)';
@@ -491,41 +642,31 @@
 
             isAnimating = true;
             clearHighlights();
-
-            // 扣除一步
             movesLeft = Math.max(0, movesLeft - 1);
-
-            // 播放音效
             playPopSound(group.length);
 
-            // 计算得分：消除个数 n，得分 = n * n * 5
             const gainedScore = group.length * group.length * 5;
             score += gainedScore;
 
-            // 显示漂浮加分文字
             const clickedEl = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-            if (clickedEl) {
-                showScoreFloat(clickedEl, `+${gainedScore}`);
-            }
+            if (clickedEl) showScoreFloat(clickedEl, `+${gainedScore}`);
 
-            // 播放消除动画
             group.forEach(([gr, gc]) => {
                 const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
                 if (el) el.classList.add('pop-out');
                 board[gr][gc] = -1;
             });
 
-            // 动画结束后应用重力下落并补充新方块（类似 Candy Crush）
             setTimeout(() => {
                 applyGravityAndRefill();
                 updateStats();
                 renderBoard(true);
                 isAnimating = false;
                 checkGameStatus();
+                syncProgressToUser(); // 每次操作后同步
             }, 220);
         }
 
-        // 在被点击格子上方显示加分
         function showScoreFloat(targetEl, text) {
             const floatEl = document.createElement('div');
             floatEl.className = 'score-float';
@@ -538,7 +679,6 @@
             setTimeout(() => floatEl.remove(), 750);
         }
 
-        // 重力下落 + 顶部补充新方块（Candy Crush 核心体验）
         function applyGravityAndRefill() {
             const cfg = LEVELS[currentLevelIdx];
             for (let c = 0; c < COLS; c++) {
@@ -546,20 +686,16 @@
                 for (let r = ROWS - 1; r >= 0; r--) {
                     if (board[r][c] !== -1) {
                         board[writeRow][c] = board[r][c];
-                        if (writeRow !== r) {
-                            board[r][c] = -1;
-                        }
+                        if (writeRow !== r) board[r][c] = -1;
                         writeRow--;
                     }
                 }
-                // 顶部空位补充新的随机图案
                 for (let r = writeRow; r >= 0; r--) {
                     board[r][c] = Math.floor(Math.random() * cfg.colors);
                 }
             }
         }
 
-        // 更新统计数字与进度条
         function updateStats() {
             const cfg = LEVELS[currentLevelIdx];
             levelBadgeEl.textContent = `第 ${cfg.level} 关`;
@@ -571,36 +707,33 @@
             progressBarEl.style.width = `${pct}%`;
         }
 
-        // 查找任意一对可消除的方块（用于提示和死局检测）
         function findAnyValidMove() {
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     if (board[r][c] !== -1) {
                         const group = findConnectedGroup(r, c);
-                        if (group.length >= 2) {
-                            return group;
-                        }
+                        if (group.length >= 2) return group;
                     }
                 }
             }
             return null;
         }
 
-        // 检查关卡状态（过关 / 步数用完 / 死局洗牌）
         function checkGameStatus() {
             const cfg = LEVELS[currentLevelIdx];
 
-            // 1. 达到目标分数 -> 过关！
             if (score >= cfg.target) {
                 const bonus = movesLeft * 20;
                 score += bonus;
                 updateStats();
 
-                // 解锁下一关
                 if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
                     unlockedLevel = cfg.level + 1;
+                    // 兼容旧存储
                     localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
                 }
+                // 同步用户进度
+                syncProgressToUser();
 
                 modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
                 modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
@@ -609,17 +742,14 @@
                 modalBonus.classList.toggle('hidden', bonus <= 0);
                 modalScore.textContent = score;
 
-                if (currentLevelIdx < LEVELS.length - 1) {
-                    modalNextBtn.classList.remove('hidden');
-                } else {
-                    modalNextBtn.classList.add('hidden');
-                }
+                if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('hidden');
+                else modalNextBtn.classList.add('hidden');
+
                 playWinSound();
                 openModal();
                 return;
             }
 
-            // 2. 步数用完且未达标 -> 挑战失败
             if (movesLeft <= 0) {
                 modalEmoji.textContent = '😢';
                 modalTitle.textContent = '步数用完啦';
@@ -631,7 +761,6 @@
                 return;
             }
 
-            // 3. 如果盘面偶然没有可消除组合 -> 自动重新洗牌
             if (!findAnyValidMove()) {
                 for (let r = 0; r < ROWS; r++) {
                     for (let c = 0; c < COLS; c++) {
@@ -642,7 +771,6 @@
             }
         }
 
-        // 关卡选择界面
         function openLevelsModal() {
             levelsGrid.innerHTML = '';
             LEVELS.forEach((cfg, idx) => {
@@ -659,9 +787,7 @@
                 btn.innerHTML = isUnlocked
                     ? `<div class="text-lg">${cfg.level}</div><div class="text-[10px] opacity-80">${cfg.target}分</div>`
                     : `<div class="text-lg">🔒</div><div class="text-[10px]">${cfg.level}</div>`;
-                if (isUnlocked) {
-                    btn.addEventListener('click', () => startLevel(idx));
-                }
+                if (isUnlocked) btn.addEventListener('click', () => startLevel(idx));
                 levelsGrid.appendChild(btn);
             });
             levelsOverlay.classList.remove('hidden');
@@ -692,7 +818,7 @@
         }
 
         // ==========================================
-        // 按钮事件绑定
+        // 事件绑定
         // ==========================================
         levelsBtn.addEventListener('click', openLevelsModal);
         closeLevelsBtn.addEventListener('click', closeLevelsModal);
@@ -723,8 +849,22 @@
         modalRestartBtn.addEventListener('click', initGame);
         modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
 
-        // 启动游戏
-        window.onload = initGame;
+        // ==========================================
+        // 启动：恢复登录状态与进度
+        // ==========================================
+        window.onload = () => {
+            // 先恢复当前登录用户
+            currentUser = loadCurrentUser();
+            if (currentUser) {
+                unlockedLevel = currentUser.unlocked || 1;
+                currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
+            } else {
+                // 访客模式：兼容旧版解锁进度
+                unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+            }
+            updateUserUI();
+            initGame();
+        };
     </script>
 </body>
 </html>
