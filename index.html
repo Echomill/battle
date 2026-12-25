@@ -18,6 +18,7 @@
             min-height: 100vh;
             overflow-x: hidden;
         }
+        .is-hidden { display: none !important; }
         #game-board {
             display: grid;
             gap: clamp(4px, 1vw, 10px);
@@ -111,10 +112,23 @@
             display: inline-flex; align-items: center; justify-content: center;
             font-size: 14px; font-weight: 700;
         }
-        .is-hidden { display: none !important; }
+        #debug-bar {
+            position: fixed;
+            left: 8px; right: 8px; bottom: 8px;
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+            font-size: 12px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            z-index: 9999;
+            display: none;
+            word-break: break-all;
+        }
     </style>
 </head>
 <body class="flex flex-col items-center justify-center p-4">
+
+    <div id="debug-bar"></div>
 
     <!-- ================= 登录首页 ================= -->
     <div id="login-page" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
@@ -259,6 +273,15 @@
     </div>
 
     <script>
+        // 全局错误显示到屏幕底部，方便排查
+        window.addEventListener('error', (e) => {
+            const bar = document.getElementById('debug-bar');
+            if (bar) {
+                bar.style.display = 'block';
+                bar.textContent = '脚本错误: ' + (e.message || e.error);
+            }
+        });
+
         const ROWS = 8;
         const COLS = 8;
 
@@ -293,11 +316,20 @@
         let soundEnabled = true;
         let synth = null;
 
-        const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+        // 安全初始化 Supabase
+        let supabase = null;
         let currentUser = null;
+        try {
+            const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
+            if (window.supabase && window.supabase.createClient) {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            } else {
+                console.warn('Supabase 库未加载');
+            }
+        } catch (e) {
+            console.warn('Supabase 初始化失败', e);
+        }
 
         function showGamePage() {
             document.getElementById('login-page').classList.add('is-hidden');
@@ -322,6 +354,11 @@
 
         async function loginWithGoogle() {
             const el = document.getElementById('login-error');
+            if (!supabase) {
+                el.textContent = 'Supabase 未加载，请检查网络后刷新';
+                el.classList.remove('is-hidden');
+                return;
+            }
             el.textContent = '正在跳转到 Google...';
             el.classList.remove('is-hidden');
             try {
@@ -331,9 +368,7 @@
                         redirectTo: window.location.origin + window.location.pathname
                     }
                 });
-                if (error) {
-                    el.textContent = error.message || '登录失败';
-                }
+                if (error) el.textContent = error.message || '登录失败';
             } catch (e) {
                 el.textContent = e.message || '网络错误';
             }
@@ -342,73 +377,81 @@
         document.getElementById('google-login-btn').addEventListener('click', loginWithGoogle);
         document.getElementById('guest-btn').addEventListener('click', enterGuestMode);
 
-        supabase.auth.onAuthStateChange(async (event, session) => {
-            if (session?.user) {
-                const user = session.user;
-                currentUser = {
-                    id: user.id,
-                    username: user.email,
-                    unlocked: 1,
-                    bestScore: 0,
-                    currentLevel: 0
-                };
-                await loadProgress();
-                applyUserToGame();
-                updateUserUI();
-                showGamePage();
-                startLevel(currentLevelIdx);
-            } else {
-                currentUser = null;
-                updateUserUI();
-            }
-        });
+        if (supabase) {
+            supabase.auth.onAuthStateChange(async (event, session) => {
+                if (session?.user) {
+                    const user = session.user;
+                    currentUser = {
+                        id: user.id,
+                        username: user.email,
+                        unlocked: 1,
+                        bestScore: 0,
+                        currentLevel: 0
+                    };
+                    await loadProgress();
+                    applyUserToGame();
+                    updateUserUI();
+                    showGamePage();
+                    startLevel(currentLevelIdx);
+                } else {
+                    currentUser = null;
+                    updateUserUI();
+                }
+            });
+        }
 
         async function loadProgress() {
-            if (!currentUser) return;
-            const { data, error } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', currentUser.id)
-                .maybeSingle();
-            if (error) { console.warn('读取进度失败', error); return; }
-            if (data) {
-                currentUser.unlocked = data.unlocked || 1;
-                currentUser.bestScore = data.best_score || 0;
-                currentUser.currentLevel = data.current_level || 0;
-            } else {
-                await supabase.from('profiles').insert({
-                    id: currentUser.id,
-                    unlocked: 1,
-                    best_score: 0,
-                    current_level: 0
-                });
-            }
+            if (!currentUser || !supabase) return;
+            try {
+                const { data, error } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', currentUser.id)
+                    .maybeSingle();
+                if (error) { console.warn('读取进度失败', error); return; }
+                if (data) {
+                    currentUser.unlocked = data.unlocked || 1;
+                    currentUser.bestScore = data.best_score || 0;
+                    currentUser.currentLevel = data.current_level || 0;
+                } else {
+                    await supabase.from('profiles').insert({
+                        id: currentUser.id,
+                        unlocked: 1,
+                        best_score: 0,
+                        current_level: 0
+                    });
+                }
+            } catch (e) { console.warn('loadProgress 异常', e); }
         }
 
         let progressTimer = null;
         function syncProgressToUser(immediate = false) {
-            if (!currentUser) return;
+            if (!currentUser || !supabase) return;
             if (unlockedLevel > currentUser.unlocked) currentUser.unlocked = unlockedLevel;
             if (score > currentUser.bestScore) currentUser.bestScore = score;
             currentUser.currentLevel = currentLevelIdx;
 
             clearTimeout(progressTimer);
             const send = async () => {
-                const { error } = await supabase.from('profiles').upsert({
-                    id: currentUser.id,
-                    unlocked: currentUser.unlocked,
-                    best_score: currentUser.bestScore,
-                    current_level: currentUser.currentLevel,
-                    updated_at: new Date().toISOString()
-                });
-                if (error) console.warn('保存进度失败', error);
+                try {
+                    const { error } = await supabase.from('profiles').upsert({
+                        id: currentUser.id,
+                        unlocked: currentUser.unlocked,
+                        best_score: currentUser.bestScore,
+                        current_level: currentUser.currentLevel,
+                        updated_at: new Date().toISOString()
+                    });
+                    if (error) console.warn('保存进度失败', error);
+                } catch (e) { console.warn('syncProgress 异常', e); }
             };
             if (immediate) send();
             else progressTimer = setTimeout(send, 800);
         }
 
         async function logoutUser() {
-            await supabase.auth.signOut();
+            if (supabase) {
+                try { await supabase.auth.signOut(); } catch (e) {}
+            }
             currentUser = null;
             updateUserUI();
             closeLoginModal();
@@ -854,18 +897,14 @@
         modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
         modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
 
-        // 页面加载后：先检查是否刚完成 OAuth 回调，再决定显示登录页还是游戏页
-        window.addEventListener('DOMContentLoaded', async () => {
-            try {
-                const { data: { session } } = await supabase.auth.getSession();
-                if (session?.user) {
-                    showGamePage();
-                } else {
-                    showLoginPage();
-                }
-            } catch (e) {
-                console.warn('初始化 session 失败', e);
-                showLoginPage();
+        // 启动：默认显示登录页，不阻塞任何按钮
+        window.addEventListener('DOMContentLoaded', () => {
+            if (supabase) {
+                supabase.auth.getSession().then(({ data }) => {
+                    if (data?.session?.user) {
+                        // 从 Google 跳回来，有 session，直接进游戏
+                    }
+                }).catch(() => {});
             }
         });
     </script>
