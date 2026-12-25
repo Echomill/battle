@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>点击消消乐 - 益智消除游戏</title>
+    <title>点击消消乐 - 登录</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -115,71 +115,99 @@
 </head>
 <body class="flex flex-col items-center justify-center p-4">
 
-    <div class="w-full max-w-[640px] flex flex-col gap-3 mb-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-indigo-900 tracking-tight flex items-center gap-2">
-                    <span>✨</span> 点击消消乐 <span id="level-badge" class="text-xs sm:text-sm bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">第 1 关</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <button id="login-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="登录">
-                    👤 登录
-                </button>
-                <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
-                    <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
-                    <span id="user-name" class="max-w-[70px] truncate">玩家</span>
-                </button>
-                <button id="levels-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="选择关卡">
-                    🗺️ 关卡
-                </button>
-                <button id="sound-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-lg" title="开关音效">
-                    🔊
-                </button>
-            </div>
-        </div>
+    <!-- ================= 登录首页 ================= -->
+    <div id="login-page" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
+        <div class="bg-white/90 backdrop-blur-xl rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-white">
+            <div class="text-6xl mb-4">🎮</div>
+            <h1 class="text-3xl font-bold text-indigo-900 mb-2">点击消消乐</h1>
+            <p class="text-sm text-indigo-500 mb-8">登录后游戏进度自动保存到云端，换设备也能继续玩</p>
 
-        <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 shadow-sm border border-white">
-            <div class="flex justify-between text-xs font-bold mb-1.5">
-                <span class="text-indigo-700">目标进度</span>
-                <span id="target-text" class="text-pink-600">0 / 300</span>
-            </div>
-            <div class="w-full h-3 bg-indigo-100 rounded-full overflow-hidden">
-                <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
-            </div>
-        </div>
+            <button onclick="loginWithGoogle()" class="game-btn w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center gap-3 text-base">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                使用 Google 账号登录
+            </button>
+            <div id="login-error" class="text-xs text-rose-500 font-semibold mt-3 hidden"></div>
 
-        <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
-                <div class="text-[10px] sm:text-xs font-semibold text-indigo-400 uppercase tracking-wider">当前得分</div>
-                <div id="score-display" class="text-xl sm:text-2xl font-bold text-indigo-900">0</div>
-            </div>
-            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
-                <div class="text-[10px] sm:text-xs font-semibold text-amber-500 uppercase tracking-wider">剩余步数</div>
-                <div id="moves-display" class="text-xl sm:text-2xl font-bold text-amber-600">15</div>
-            </div>
-            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
-                <div class="text-[10px] sm:text-xs font-semibold text-pink-400 uppercase tracking-wider">最高通关</div>
-                <div id="best-display" class="text-xl sm:text-2xl font-bold text-pink-600">第1关</div>
-            </div>
+            <button onclick="enterGuestMode()" class="mt-5 text-xs text-indigo-400 hover:text-indigo-600 font-semibold underline">
+                先随便玩玩（不保存进度）
+            </button>
         </div>
     </div>
 
-    <div id="game-board" class="mb-5"></div>
+    <!-- ================= 游戏主页面 ================= -->
+    <div id="game-page" class="w-full flex flex-col items-center hidden">
+        <div class="w-full max-w-[640px] flex flex-col gap-3 mb-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-indigo-900 tracking-tight flex items-center gap-2">
+                        <span>✨</span> 点击消消乐 <span id="level-badge" class="text-xs sm:text-sm bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">第 1 关</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="login-btn" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="登录">
+                        👤 登录
+                    </button>
+                    <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
+                        <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
+                        <span id="user-name" class="max-w-[70px] truncate">玩家</span>
+                    </button>
+                    <button id="levels-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="选择关卡">
+                        🗺️ 关卡
+                    </button>
+                    <button id="sound-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-lg" title="开关音效">
+                        🔊
+                    </button>
+                </div>
+            </div>
 
-    <div class="w-full max-w-[640px] flex flex-wrap items-center justify-center gap-3 sm:flex-nowrap">
-        <button id="hint-btn" class="game-btn flex-1 min-w-[110px] bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
-            <span>💡</span> 提示一下
-        </button>
-        <button id="theme-btn" class="game-btn flex-1 min-w-[110px] bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
-            <span>🎨</span> 切换图案
-        </button>
-        <button id="restart-btn" class="game-btn flex-1 min-w-[110px] bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
-            <span>🔄</span> 重新开始
-        </button>
+            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 shadow-sm border border-white">
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-indigo-700">目标进度</span>
+                    <span id="target-text" class="text-pink-600">0 / 300</span>
+                </div>
+                <div class="w-full h-3 bg-indigo-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
+                    <div class="text-[10px] sm:text-xs font-semibold text-indigo-400 uppercase tracking-wider">当前得分</div>
+                    <div id="score-display" class="text-xl sm:text-2xl font-bold text-indigo-900">0</div>
+                </div>
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
+                    <div class="text-[10px] sm:text-xs font-semibold text-amber-500 uppercase tracking-wider">剩余步数</div>
+                    <div id="moves-display" class="text-xl sm:text-2xl font-bold text-amber-600">15</div>
+                </div>
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
+                    <div class="text-[10px] sm:text-xs font-semibold text-pink-400 uppercase tracking-wider">最高通关</div>
+                    <div id="best-display" class="text-xl sm:text-2xl font-bold text-pink-600">第1关</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-board" class="mb-5"></div>
+
+        <div class="w-full max-w-[640px] flex flex-wrap items-center justify-center gap-3 sm:flex-nowrap">
+            <button id="hint-btn" class="game-btn flex-1 min-w-[110px] bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+                <span>💡</span> 提示一下
+            </button>
+            <button id="theme-btn" class="game-btn flex-1 min-w-[110px] bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+                <span>🎨</span> 切换图案
+            </button>
+            <button id="restart-btn" class="game-btn flex-1 min-w-[110px] bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+                <span>🔄</span> 重新开始
+            </button>
+        </div>
     </div>
 
+    <!-- 游戏结束/过关弹窗 -->
     <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-indigo-100 transform transition-all scale-95 opacity-0" id="modal-content">
             <div id="modal-emoji" class="text-6xl mb-3">🎉</div>
@@ -201,6 +229,7 @@
         </div>
     </div>
 
+    <!-- 关卡选择弹窗 -->
     <div id="levels-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-indigo-100">
             <div class="flex items-center justify-between mb-4">
@@ -211,22 +240,14 @@
         </div>
     </div>
 
+    <!-- 账号弹窗 -->
     <div id="login-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-indigo-100">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">👤 玩家登录</h2>
+                <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">👤 账号</h2>
                 <button id="close-login-btn" class="text-indigo-400 hover:text-indigo-700 font-bold text-xl px-2">✕</button>
             </div>
-            <p class="text-xs text-indigo-500 mb-4">使用 Google 账号登录，进度自动保存到云端。</p>
-
-            <div id="login-form" class="space-y-3">
-                <button onclick="loginWithGoogle()" class="game-btn w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-3.5 rounded-2xl border-2 border-gray-200 flex items-center justify-center gap-2">
-                    <span class="text-xl">🔵</span> 使用 Google 账号登录
-                </button>
-                <div id="login-error" class="text-xs text-rose-500 font-semibold hidden"></div>
-            </div>
-
-            <div id="logged-in-panel" class="hidden mt-4">
+            <div id="logged-in-panel">
                 <div class="bg-indigo-50 rounded-2xl p-4 text-center">
                     <div class="text-xs font-semibold text-indigo-400 uppercase">当前登录</div>
                     <div id="logged-in-name" class="text-lg font-bold text-indigo-900 mt-1">玩家</div>
@@ -275,7 +296,7 @@
         let synth = null;
 
         // ==========================================
-        // Supabase 配置
+        // Supabase 配置（改成你自己的 Project URL）
         // ==========================================
         const SUPABASE_URL = 'https://这里换成你的项目ref.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
@@ -290,7 +311,24 @@
                     redirectTo: window.location.origin + window.location.pathname
                 }
             });
-            if (error) showLoginError(error.message);
+            if (error) {
+                const el = document.getElementById('login-error');
+                el.textContent = error.message;
+                el.classList.remove('hidden');
+            }
+        }
+
+        function enterGuestMode() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('game-page').classList.remove('hidden');
+            unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+            updateUserUI();
+            startLevel(currentLevelIdx);
+        }
+
+        function showGamePage() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('game-page').classList.remove('hidden');
         }
 
         supabase.auth.onAuthStateChange(async (event, session) => {
@@ -306,8 +344,8 @@
                 await loadProgress();
                 applyUserToGame();
                 updateUserUI();
+                showGamePage();
                 startLevel(currentLevelIdx);
-                closeLoginModal();
             } else {
                 currentUser = null;
                 updateUserUI();
@@ -363,7 +401,8 @@
             currentUser = null;
             updateUserUI();
             closeLoginModal();
-            startLevel(currentLevelIdx);
+            document.getElementById('game-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
         }
 
         function applyUserToGame() {
@@ -373,45 +412,32 @@
         }
 
         function updateUserUI() {
-            const loginBtn = document.getElementById('login-btn');
             const userChip = document.getElementById('user-chip');
             const userName = document.getElementById('user-name');
             const userAvatar = document.getElementById('user-avatar');
             if (currentUser) {
-                loginBtn.classList.add('hidden');
                 userChip.classList.remove('hidden');
                 userChip.classList.add('flex');
                 userName.textContent = currentUser.username;
                 userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
             } else {
-                loginBtn.classList.remove('hidden');
                 userChip.classList.add('hidden');
                 userChip.classList.remove('flex');
             }
         }
 
         const loginOverlay = document.getElementById('login-overlay');
-        const loginForm = document.getElementById('login-form');
-        const loginError = document.getElementById('login-error');
-        const loggedInPanel = document.getElementById('logged-in-panel');
         const loggedInName = document.getElementById('logged-in-name');
         const loggedInProgress = document.getElementById('logged-in-progress');
         const logoutBtn = document.getElementById('logout-btn');
         const closeLoginBtn = document.getElementById('close-login-btn');
-        const loginBtn = document.getElementById('login-btn');
         const userChip = document.getElementById('user-chip');
 
         function openLoginModal() {
             if (currentUser) {
-                loginForm.classList.add('hidden');
-                loggedInPanel.classList.remove('hidden');
                 loggedInName.textContent = currentUser.username;
                 loggedInProgress.textContent =
                     `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
-            } else {
-                loginForm.classList.remove('hidden');
-                loggedInPanel.classList.add('hidden');
-                loginError.classList.add('hidden');
             }
             loginOverlay.classList.remove('hidden');
             loginOverlay.classList.add('flex');
@@ -422,16 +448,11 @@
             loginOverlay.classList.remove('flex');
         }
 
-        function showLoginError(msg) {
-            loginError.textContent = msg;
-            loginError.classList.remove('hidden');
-        }
-
-        loginBtn.addEventListener('click', openLoginModal);
         userChip.addEventListener('click', openLoginModal);
         closeLoginBtn.addEventListener('click', closeLoginModal);
         logoutBtn.addEventListener('click', logoutUser);
 
+        // 以下游戏逻辑保持不变
         const boardEl = document.getElementById('game-board');
         const levelBadgeEl = document.getElementById('level-badge');
         const targetTextEl = document.getElementById('target-text');
@@ -830,9 +851,9 @@
         window.onload = async () => {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) {
-                unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-                updateUserUI();
-                initGame();
+                // 未登录：显示登录首页，等用户点 Google 或游客模式
+            } else {
+                // 已登录：onAuthStateChange 会接管跳转
             }
         };
     </script>
