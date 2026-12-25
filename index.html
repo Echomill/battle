@@ -480,35 +480,52 @@
         const modalBonus = document.getElementById('modal-bonus');
         const modalRestartBtn = document.getElementById('modal-restart-btn');
         const modalNextBtn = document.getElementById('modal-next-btn');
-
         // ==========================================
-        // 音效系统
+        // 音效系统（钢琴音色）
         // ==========================================
         function initAudio() {
             if (!synth && typeof Tone !== 'undefined') {
                 try {
                     synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: 'sine' },
-                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                        oscillator: {
+                            type: 'triangle',
+                            partials: [1, 0.35, 0.12]   // 接近钢琴的泛音结构
+                        },
+                        envelope: {
+                            attack: 0.005,
+                            decay: 0.35,
+                            sustain: 0.08,
+                            release: 0.9
+                        }
                     }).toDestination();
+                    synth.volume.value = -8;        // 降低整体音量，避免刺耳
                 } catch (e) { console.warn('音频初始化失败', e); }
             }
         }
+
         function playPopSound(count) {
             if (!soundEnabled || !synth) return;
             try {
                 if (Tone.context.state !== 'running') Tone.context.resume();
-                const baseNotes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
-                const noteIdx = Math.min(count - 2, baseNotes.length - 1);
-                synth.triggerAttackRelease(baseNotes[Math.max(0, noteIdx)], '16n');
-                if (count >= 5) setTimeout(() => synth.triggerAttackRelease('E6', '16n'), 80);
+                // 钢琴音阶：消除越多，音越高
+                const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+                const idx = Math.min(count - 2, notes.length - 1);
+                synth.triggerAttackRelease(notes[Math.max(0, idx)], '8n');
+                // 大连击时叠加一个高八度的音，像钢琴和弦
+                if (count >= 5) {
+                    setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 60);
+                    setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 120);
+                }
             } catch (e) {}
         }
+
         function playWinSound() {
             if (!soundEnabled || !synth) return;
             try {
-                ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
-                    setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 100);
+                // 上行琶音，钢琴终止式
+                const notes = ['C5', 'E5', 'G5', 'C6'];
+                notes.forEach((n, i) => {
+                    setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 120);
                 });
             } catch (e) {}
         }
