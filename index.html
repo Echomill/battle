@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>点击消消乐 - 登录</title>
+    <title>点击消消乐</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -111,12 +111,13 @@
             display: inline-flex; align-items: center; justify-content: center;
             font-size: 14px; font-weight: 700;
         }
+        .hidden-force { display: none !important; }
     </style>
 </head>
 <body class="flex flex-col items-center justify-center p-4">
 
     <!-- ================= 登录首页 ================= -->
-   <div id="login-page" class="w-full min-h-[80vh] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
+    <div id="login-page" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
         <div class="bg-white/90 backdrop-blur-xl rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-white">
             <div class="text-6xl mb-4">🎮</div>
             <h1 class="text-3xl font-bold text-indigo-900 mb-2">点击消消乐</h1>
@@ -140,7 +141,7 @@
     </div>
 
     <!-- ================= 游戏主页面 ================= -->
-    <div id="game-page" class="w-full flex flex-col items-center hidden">
+    <div id="game-page" class="w-full flex-col items-center hidden-force">
         <div class="w-full max-w-[640px] flex flex-col gap-3 mb-4">
             <div class="flex items-center justify-between">
                 <div>
@@ -150,9 +151,6 @@
                     <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="login-btn" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="登录">
-                        👤 登录
-                    </button>
                     <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
                         <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
                         <span id="user-name" class="max-w-[70px] truncate">玩家</span>
@@ -296,40 +294,48 @@
         let synth = null;
 
         // ==========================================
-        // Supabase 配置（改成你自己的 Project URL）
+        // Supabase 配置
         // ==========================================
-  const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
+        const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        let currentUser = null;}
-                async function loginWithGoogle() {
+        let currentUser = null;
+
+        function showGamePage() {
+            document.getElementById('login-page').classList.add('hidden-force');
+            const gp = document.getElementById('game-page');
+            gp.classList.remove('hidden-force');
+            gp.classList.add('flex');
+        }
+
+        function showLoginPage() {
+            document.getElementById('login-page').classList.remove('hidden-force');
+            const gp = document.getElementById('game-page');
+            gp.classList.add('hidden-force');
+            gp.classList.remove('flex');
+        }
+
+        function enterGuestMode() {
+            showGamePage();
+            unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+            updateUserUI();
+            startLevel(currentLevelIdx);
+        }
+
+        async function loginWithGoogle() {
             const el = document.getElementById('login-error');
             el.textContent = '正在跳转到 Google...';
             el.classList.remove('hidden');
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: window.location.href.split('?')[0].split('#')[0]
+                    redirectTo: 'https://echomill.github.io/battle/'
                 }
             });
             if (error) {
                 el.textContent = error.message;
             }
-        }
-        
-
-        function enterGuestMode() {
-            document.getElementById('login-page').classList.add('hidden');
-            document.getElementById('game-page').classList.remove('hidden');
-            unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-            updateUserUI();
-            startLevel(currentLevelIdx);
-        }
-
-        function showGamePage() {
-            document.getElementById('login-page').classList.add('hidden');
-            document.getElementById('game-page').classList.remove('hidden');
         }
 
         supabase.auth.onAuthStateChange(async (event, session) => {
@@ -402,8 +408,7 @@ const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
             currentUser = null;
             updateUserUI();
             closeLoginModal();
-            document.getElementById('game-page').classList.add('hidden');
-            document.getElementById('login-page').classList.remove('hidden');
+            showLoginPage();
         }
 
         function applyUserToGame() {
@@ -453,7 +458,9 @@ const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
         closeLoginBtn.addEventListener('click', closeLoginModal);
         logoutBtn.addEventListener('click', logoutUser);
 
-        // 以下游戏逻辑保持不变
+        // ==========================================
+        // 游戏逻辑
+        // ==========================================
         const boardEl = document.getElementById('game-board');
         const levelBadgeEl = document.getElementById('level-badge');
         const targetTextEl = document.getElementById('target-text');
@@ -537,15 +544,6 @@ const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
             closeLevelsModal();
             updateStats();
             renderBoard();
-        }
-
-        function initGame() {
-            if (currentUser) {
-                unlockedLevel = currentUser.unlocked || 1;
-                startLevel(currentUser.currentLevel || 0);
-            } else {
-                startLevel(currentLevelIdx);
-            }
         }
 
         function renderBoard(animateDrop = false) {
@@ -845,18 +843,18 @@ const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
             renderBoard(false);
         });
 
-        restartBtn.addEventListener('click', initGame);
-        modalRestartBtn.addEventListener('click', initGame);
+        restartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
+        modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
         modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
 
-        window.onload = async () => {
+        // 启动检查
+        window.addEventListener('DOMContentLoaded', async () => {
             const { data: { session } } = await supabase.auth.getSession();
-            if (!session) {
-                // 未登录：显示登录首页，等用户点 Google 或游客模式
-            } else {
-                // 已登录：onAuthStateChange 会接管跳转
+            if (session?.user) {
+                // 已登录直接进游戏（onAuthStateChange 也会触发）
             }
-        };
+            // 如果未登录，默认显示登录页，等着用户点
+        });
     </script>
 </body>
 </html>
