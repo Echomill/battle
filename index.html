@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>点击消消乐 - 益智消除游戏</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Tone.js 用于生成清脆的游戏音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 棋盘网格容器 */
+        #game-board {
+            display: grid;
+            gap: 4px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 1 / 1;
+            position: relative;
+        }
+
+        /* 单个方块样式 */
+        .tile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.2s ease, filter 0.15s ease;
+            position: relative;
+            font-size: clamp(1.2rem, 5.5vw, 2.2rem);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .tile:active {
+            transform: scale(0.92);
+        }
+
+        /* 悬停高亮整组 */
+        .tile.highlight {
+            transform: scale(1.06);
+            z-index: 10;
+            filter: brightness(1.08);
+            box-shadow: 0 0 0 3px #ffffff, 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 不同图案的配色 */
+        .tile-0 { background: linear-gradient(145deg, #ff758c, #ff7eb3); } /* 草莓/红 */
+        .tile-1 { background: linear-gradient(145deg, #4facfe, #00f2fe); } /* 水滴/蓝 */
+        .tile-2 { background: linear-gradient(145deg, #43e97b, #38f9d7); } /* 苹果/绿 */
+        .tile-3 { background: linear-gradient(145deg, #f6d365, #fda085); } /* 橘子/黄 */
+        .tile-4 { background: linear-gradient(145deg, #a18cd1, #fbc2eb); } /* 葡萄/紫 */
+
+        /* 空白格 */
+        .tile-empty {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+            border: 1px dashed rgba(0, 0, 0, 0.05);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* 消除动画 */
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .pop-out {
+            animation: popOut 0.22s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* 掉落动画 */
+        @keyframes dropIn {
+            0% { transform: translateY(-20px); opacity: 0.7; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .drop-in {
+            animation: dropIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* 漂浮加分文字 */
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, -60px) scale(1.3); opacity: 0; }
+        }
+        .score-float {
+            position: absolute;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUp 0.75s ease-out forwards;
+        }
+
+        /* 提示摇晃动画 */
+        @keyframes hintShake {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-6deg); }
+            75% { transform: scale(1.1) rotate(6deg); }
+        }
+        .hint-active {
+            animation: hintShake 0.6s ease-in-out infinite;
+            box-shadow: 0 0 0 3px #facc15, 0 0 15px rgba(250, 204, 21, 0.8);
+            z-index: 20;
+        }
+
+        /* 按钮立体感 */
+        .game-btn {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .game-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* 关卡按钮样式 */
+        .level-btn {
+            transition: transform 0.12s ease;
+        }
+        .level-btn:active {
+            transform: scale(0.92);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <!-- 顶部标题与状态栏 -->
+    <div class="w-full max-w-[480px] flex flex-col gap-3 mb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-indigo-900 tracking-tight flex items-center gap-2">
+                    <span>✨</span> 点击消消乐 <span id="level-badge" class="text-xs sm:text-sm bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">第 1 关</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="levels-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="选择关卡">
+                    🗺️ 关卡
+                </button>
+                <button id="sound-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-lg" title="开关音效">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 关卡进度条 -->
+        <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 shadow-sm border border-white">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-indigo-700">目标进度</span>
+                <span id="target-text" class="text-pink-600">0 / 300</span>
+            </div>
+            <div class="w-full h-3 bg-indigo-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 分数与步数卡片 -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
+                <div class="text-[10px] sm:text-xs font-semibold text-indigo-400 uppercase tracking-wider">当前得分</div>
+                <div id="score-display" class="text-xl sm:text-2xl font-bold text-indigo-900">0</div>
+            </div>
+            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
+                <div class="text-[10px] sm:text-xs font-semibold text-amber-500 uppercase tracking-wider">剩余步数</div>
+                <div id="moves-display" class="text-xl sm:text-2xl font-bold text-amber-600">15</div>
+            </div>
+            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
+                <div class="text-[10px] sm:text-xs font-semibold text-pink-400 uppercase tracking-wider">最高通关</div>
+                <div id="best-display" class="text-xl sm:text-2xl font-bold text-pink-600">第1关</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏主棋盘 -->
+    <div id="game-board" class="mb-5"></div>
+
+    <!-- 底部操作按钮栏 -->
+    <div class="w-full max-w-[480px] flex flex-wrap items-center justify-center gap-3">
+        <button id="hint-btn" class="game-btn flex-1 min-w-[110px] bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+            <span>💡</span> 提示一下
+        </button>
+        <button id="theme-btn" class="game-btn flex-1 min-w-[110px] bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+            <span>🎨</span> 切换图案
+        </button>
+        <button id="restart-btn" class="game-btn flex-1 min-w-[110px] bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+            <span>🔄</span> 重新开始
+        </button>
+    </div>
+
+    <!-- 游戏结束/过关自定义弹窗 (不使用 alert) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-indigo-100 transform transition-all scale-95 opacity-0" id="modal-content">
+            <div id="modal-emoji" class="text-6xl mb-3">🎉</div>
+            <h2 id="modal-title" class="text-2xl font-bold text-indigo-900 mb-2">没有可消除的了</h2>
+            <p id="modal-desc" class="text-indigo-600/80 mb-5 text-sm">再接再厉，争取消除全部方块！</p>
+            <div class="bg-indigo-50 rounded-2xl p-4 mb-6">
+                <div class="text-xs font-semibold text-indigo-400 uppercase">本局最终得分</div>
+                <div id="modal-score" class="text-4xl font-bold text-indigo-900 mt-1">0</div>
+                <div id="modal-bonus" class="text-xs font-bold text-emerald-600 mt-1 hidden">+0 步数奖励！</div>
+            </div>
+            <div class="flex gap-2">
+                <button id="modal-restart-btn" class="game-btn flex-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3.5 rounded-2xl text-base">
+                    重玩本关
+                </button>
+                <button id="modal-next-btn" class="game-btn flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl text-base hidden">
+                    下一关 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关卡选择弹窗 -->
+    <div id="levels-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-indigo-100">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">🗺️ 选择关卡</h2>
+                <button id="close-levels-btn" class="text-indigo-400 hover:text-indigo-700 font-bold text-xl px-2">✕</button>
+            </div>
+            <div id="levels-grid" class="grid grid-cols-4 gap-3 max-h-[60vh] overflow-y-auto p-1"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 游戏配置与关卡设计（类似 Candy Crush 的 12 个精选关卡）
+        // ==========================================
+        const ROWS = 8;
+        const COLS = 8;
+
+        const LEVELS = [
+            { level: 1, target: 300, moves: 15, colors: 4 },
+            { level: 2, target: 500, moves: 16, colors: 4 },
+            { level: 3, target: 750, moves: 18, colors: 4 },
+            { level: 4, target: 900, moves: 18, colors: 5 },
+            { level: 5, target: 1200, moves: 20, colors: 5 },
+            { level: 6, target: 1500, moves: 22, colors: 5 },
+            { level: 7, target: 1800, moves: 22, colors: 5 },
+            { level: 8, target: 2200, moves: 24, colors: 5 },
+            { level: 9, target: 2600, moves: 25, colors: 5 },
+            { level: 10, target: 3000, moves: 26, colors: 5 },
+            { level: 11, target: 3500, moves: 28, colors: 5 },
+            { level: 12, target: 4200, moves: 30, colors: 5 },
+        ];
+
+        // 图案主题库
+        const THEMES = [
+            ['🍓', '💧', '🍏', '🍊', '🍇'], // 水果主题
+            ['🐶', '🐳', '🐸', '🐱', '🦄'], // 动物主题
+            ['❤️', '💎', '🍀', '⭐', '🔮'], // 宝石主题
+        ];
+
+        let currentThemeIdx = 0;
+        let currentLevelIdx = 0; // 当前关卡索引 (0 = 第1关)
+        let unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+        let board = []; // 二维数组存储图案索引 (0-4)，-1 表示空
+        let score = 0;
+        let movesLeft = 15;
+        let isAnimating = false;
+        let soundEnabled = true;
+        let synth = null;
+
+        // DOM 元素引用
+        const boardEl = document.getElementById('game-board');
+        const levelBadgeEl = document.getElementById('level-badge');
+        const targetTextEl = document.getElementById('target-text');
+        const progressBarEl = document.getElementById('progress-bar');
+        const scoreEl = document.getElementById('score-display');
+        const movesEl = document.getElementById('moves-display');
+        const bestEl = document.getElementById('best-display');
+        const levelsBtn = document.getElementById('levels-btn');
+        const levelsOverlay = document.getElementById('levels-overlay');
+        const levelsGrid = document.getElementById('levels-grid');
+        const closeLevelsBtn = document.getElementById('close-levels-btn');
+        const soundBtn = document.getElementById('sound-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const themeBtn = document.getElementById('theme-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const modalEmoji = document.getElementById('modal-emoji');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalScore = document.getElementById('modal-score');
+        const modalBonus = document.getElementById('modal-bonus');
+        const modalRestartBtn = document.getElementById('modal-restart-btn');
+        const modalNextBtn = document.getElementById('modal-next-btn');
+
+        // ==========================================
+        // 音效系统 (使用 Tone.js)
+        // ==========================================
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                try {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                } catch (e) {
+                    console.warn('音频初始化失败', e);
+                }
+            }
+        }
+
+        function playPopSound(count) {
+            if (!soundEnabled || !synth) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.context.resume();
+                // 消除越多，音调越欢快
+                const baseNotes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+                const noteIdx = Math.min(count - 2, baseNotes.length - 1);
+                synth.triggerAttackRelease(baseNotes[Math.max(0, noteIdx)], '16n');
+                if (count >= 5) {
+                    setTimeout(() => {
+                        synth.triggerAttackRelease('E6', '16n');
+                    }, 80);
+                }
+            } catch (e) { /* 忽略音频播放错误 */ }
+        }
+
+        function playWinSound() {
+            if (!soundEnabled || !synth) return;
+            try {
+                const notes = ['C5', 'E5', 'G5', 'C6'];
+                notes.forEach((n, i) => {
+                    setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 100);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 游戏核心逻辑
+        // ==========================================
+        function startLevel(idx) {
+            currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+            const cfg = LEVELS[currentLevelIdx];
+            board = [];
+            score = 0;
+            movesLeft = cfg.moves;
+            isAnimating = false;
+
+            // 初始化网格（根据当前关卡的颜色数量生成）
+            for (let r = 0; r < ROWS; r++) {
+                const row = [];
+                for (let c = 0; c < COLS; c++) {
+                    row.push(Math.floor(Math.random() * cfg.colors));
+                }
+                board.push(row);
+            }
+
+            // 设置网格 CSS 模板
+            boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+            boardEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
+
+            closeModal();
+            closeLevelsModal();
+            updateStats();
+            renderBoard();
+        }
+
+        function initGame() {
+            startLevel(currentLevelIdx);
+        }
+
+        // 渲染棋盘 DOM
+        function renderBoard(animateDrop = false) {
+            boardEl.innerHTML = '';
+            const icons = THEMES[currentThemeIdx];
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const val = board[r][c];
+                    const tile = document.createElement('div');
+                    tile.dataset.r = r;
+                    tile.dataset.c = c;
+
+                    if (val === -1) {
+                        tile.className = 'tile tile-empty';
+                    } else {
+                        tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
+                        tile.textContent = icons[val];
+
+                        // 鼠标悬停高亮相连的方块
+                        tile.addEventListener('mouseenter', () => {
+                            if (isAnimating) return;
+                            highlightGroup(r, c);
+                        });
+                        tile.addEventListener('mouseleave', () => {
+                            clearHighlights();
+                        });
+
+                        // 点击 / 触摸消除
+                        tile.addEventListener('click', () => {
+                            initAudio();
+                            handleTileClick(r, c);
+                        });
+                    }
+
+                    boardEl.appendChild(tile);
+                }
+            }
+        }
+
+        // 使用 BFS (广度优先搜索) 查找上下左右相连的相同图案
+        function findConnectedGroup(startR, startC) {
+            const target = board[startR][startC];
+            if (target === -1) return [];
+
+            const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+            const queue = [[startR, startC]];
+            const group = [];
+            visited[startR][startC] = true;
+
+            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+            while (queue.length > 0) {
+                const [r, c] = queue.shift();
+                group.push([r, c]);
+
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                        if (!visited[nr][nc] && board[nr][nc] === target) {
+                            visited[nr][nc] = true;
+                            queue.push([nr, nc]);
+                        }
+                    }
+                }
+            }
+
+            return group;
+        }
+
+        // 高亮相连组
+        function highlightGroup(r, c) {
+            clearHighlights();
+            const group = findConnectedGroup(r, c);
+            if (group.length < 2) return;
+
+            group.forEach(([gr, gc]) => {
+                const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
+                if (el) el.classList.add('highlight');
+            });
+        }
+
+        function clearHighlights() {
+            boardEl.querySelectorAll('.highlight, .hint-active').forEach(el => {
+                el.classList.remove('highlight', 'hint-active');
+            });
+        }
+
+        // 处理点击事件
+        function handleTileClick(r, c) {
+            if (isAnimating) return;
+            const group = findConnectedGroup(r, c);
+
+            // 必须至少 2 个相连才能消除
+            if (group.length < 2) {
+                // 轻微抖动提示无法消除
+                const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+                if (el) {
+                    el.style.transform = 'scale(0.85)';
+                    setTimeout(() => { el.style.transform = ''; }, 120);
+                }
+                return;
+            }
+
+            isAnimating = true;
+            clearHighlights();
+
+            // 扣除一步
+            movesLeft = Math.max(0, movesLeft - 1);
+
+            // 播放音效
+            playPopSound(group.length);
+
+            // 计算得分：消除个数 n，得分 = n * n * 5
+            const gainedScore = group.length * group.length * 5;
+            score += gainedScore;
+
+            // 显示漂浮加分文字
+            const clickedEl = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+            if (clickedEl) {
+                showScoreFloat(clickedEl, `+${gainedScore}`);
+            }
+
+            // 播放消除动画
+            group.forEach(([gr, gc]) => {
+                const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
+                if (el) el.classList.add('pop-out');
+                board[gr][gc] = -1;
+            });
+
+            // 动画结束后应用重力下落并补充新方块（类似 Candy Crush）
+            setTimeout(() => {
+                applyGravityAndRefill();
+                updateStats();
+                renderBoard(true);
+                isAnimating = false;
+                checkGameStatus();
+            }, 220);
+        }
+
+        // 在被点击格子上方显示加分
+        function showScoreFloat(targetEl, text) {
+            const floatEl = document.createElement('div');
+            floatEl.className = 'score-float';
+            floatEl.textContent = text;
+            const rect = targetEl.getBoundingClientRect();
+            const boardRect = boardEl.getBoundingClientRect();
+            floatEl.style.left = `${rect.left - boardRect.left + rect.width / 2}px`;
+            floatEl.style.top = `${rect.top - boardRect.top}px`;
+            boardEl.appendChild(floatEl);
+            setTimeout(() => floatEl.remove(), 750);
+        }
+
+        // 重力下落 + 顶部补充新方块（Candy Crush 核心体验）
+        function applyGravityAndRefill() {
+            const cfg = LEVELS[currentLevelIdx];
+            for (let c = 0; c < COLS; c++) {
+                let writeRow = ROWS - 1;
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    if (board[r][c] !== -1) {
+                        board[writeRow][c] = board[r][c];
+                        if (writeRow !== r) {
+                            board[r][c] = -1;
+                        }
+                        writeRow--;
+                    }
+                }
+                // 顶部空位补充新的随机图案
+                for (let r = writeRow; r >= 0; r--) {
+                    board[r][c] = Math.floor(Math.random() * cfg.colors);
+                }
+            }
+        }
+
+        // 更新统计数字与进度条
+        function updateStats() {
+            const cfg = LEVELS[currentLevelIdx];
+            levelBadgeEl.textContent = `第 ${cfg.level} 关`;
+            scoreEl.textContent = score;
+            movesEl.textContent = movesLeft;
+            bestEl.textContent = `第${unlockedLevel}关`;
+            targetTextEl.textContent = `${score} / ${cfg.target}`;
+            const pct = Math.min(100, Math.round((score / cfg.target) * 100));
+            progressBarEl.style.width = `${pct}%`;
+        }
+
+        // 查找任意一对可消除的方块（用于提示和死局检测）
+        function findAnyValidMove() {
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c] !== -1) {
+                        const group = findConnectedGroup(r, c);
+                        if (group.length >= 2) {
+                            return group;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        // 检查关卡状态（过关 / 步数用完 / 死局洗牌）
+        function checkGameStatus() {
+            const cfg = LEVELS[currentLevelIdx];
+
+            // 1. 达到目标分数 -> 过关！
+            if (score >= cfg.target) {
+                const bonus = movesLeft * 20;
+                score += bonus;
+                updateStats();
+
+                // 解锁下一关
+                if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
+                    unlockedLevel = cfg.level + 1;
+                    localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
+                }
+
+                modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
+                modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
+                modalDesc.textContent = movesLeft > 0 ? `还剩 ${movesLeft} 步，太厉害了！` : '压哨达标，惊险过关！';
+                modalBonus.textContent = `+${bonus} 剩余步数奖励！`;
+                modalBonus.classList.toggle('hidden', bonus <= 0);
+                modalScore.textContent = score;
+
+                if (currentLevelIdx < LEVELS.length - 1) {
+                    modalNextBtn.classList.remove('hidden');
+                } else {
+                    modalNextBtn.classList.add('hidden');
+                }
+                playWinSound();
+                openModal();
+                return;
+            }
+
+            // 2. 步数用完且未达标 -> 挑战失败
+            if (movesLeft <= 0) {
+                modalEmoji.textContent = '😢';
+                modalTitle.textContent = '步数用完啦';
+                modalDesc.textContent = `距离目标还差 ${cfg.target - score} 分，再试一次吧！`;
+                modalBonus.classList.add('hidden');
+                modalScore.textContent = score;
+                modalNextBtn.classList.add('hidden');
+                openModal();
+                return;
+            }
+
+            // 3. 如果盘面偶然没有可消除组合 -> 自动重新洗牌
+            if (!findAnyValidMove()) {
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        board[r][c] = Math.floor(Math.random() * cfg.colors);
+                    }
+                }
+                renderBoard(true);
+            }
+        }
+
+        // 关卡选择界面
+        function openLevelsModal() {
+            levelsGrid.innerHTML = '';
+            LEVELS.forEach((cfg, idx) => {
+                const isUnlocked = cfg.level <= unlockedLevel;
+                const isCurrent = idx === currentLevelIdx;
+                const btn = document.createElement('button');
+                btn.className = `level-btn rounded-2xl p-3 font-bold text-center border-2 ${
+                    isCurrent
+                        ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
+                        : isUnlocked
+                            ? 'bg-indigo-50 text-indigo-800 border-indigo-100 hover:bg-indigo-100'
+                            : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                }`;
+                btn.innerHTML = isUnlocked
+                    ? `<div class="text-lg">${cfg.level}</div><div class="text-[10px] opacity-80">${cfg.target}分</div>`
+                    : `<div class="text-lg">🔒</div><div class="text-[10px]">${cfg.level}</div>`;
+                if (isUnlocked) {
+                    btn.addEventListener('click', () => startLevel(idx));
+                }
+                levelsGrid.appendChild(btn);
+            });
+            levelsOverlay.classList.remove('hidden');
+            levelsOverlay.classList.add('flex');
+        }
+
+        function closeLevelsModal() {
+            levelsOverlay.classList.add('hidden');
+            levelsOverlay.classList.remove('flex');
+        }
+
+        function openModal() {
+            modalOverlay.classList.remove('hidden');
+            modalOverlay.classList.add('flex');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 20);
+        }
+
+        function closeModal() {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalOverlay.classList.add('hidden');
+                modalOverlay.classList.remove('flex');
+            }, 150);
+        }
+
+        // ==========================================
+        // 按钮事件绑定
+        // ==========================================
+        levelsBtn.addEventListener('click', openLevelsModal);
+        closeLevelsBtn.addEventListener('click', closeLevelsModal);
+
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        hintBtn.addEventListener('click', () => {
+            if (isAnimating) return;
+            clearHighlights();
+            const group = findAnyValidMove();
+            if (group) {
+                group.forEach(([r, c]) => {
+                    const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+                    if (el) el.classList.add('hint-active');
+                });
+            }
+        });
+
+        themeBtn.addEventListener('click', () => {
+            currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+            renderBoard(false);
+        });
+
+        restartBtn.addEventListener('click', initGame);
+        modalRestartBtn.addEventListener('click', initGame);
+        modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
+
+        // 启动游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
