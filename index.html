@@ -1,161 +1,151 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>点击消消乐</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            touch-action: manipulation;
-            user-select: none;
-            -webkit-user-select: none;
-            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        .is-hidden { display: none !important; }
-        #game-board {
-            display: grid;
-            gap: clamp(4px, 1vw, 10px);
-            padding: clamp(6px, 1.5vw, 14px);
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(12px);
-            border-radius: clamp(16px, 2vw, 26px);
-            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.8);
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            width: 100%;
-            max-width: min(92vw, 92vh, 640px);
-            aspect-ratio: 1 / 1;
-            position: relative;
-        }
-        .tile {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: clamp(10px, 1.5vw, 18px);
-            cursor: pointer;
-            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.2s ease, filter 0.15s ease;
-            position: relative;
-            font-size: clamp(1.4rem, 3.2vw, 3rem);
-            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-        }
-        .tile:active { transform: scale(0.92); }
-        .tile.highlight {
-            transform: scale(1.06);
-            z-index: 10;
-            filter: brightness(1.08);
-            box-shadow: 0 0 0 3px #ffffff, 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-        .tile-0 { background: linear-gradient(145deg, #ff758c, #ff7eb3); }
-        .tile-1 { background: linear-gradient(145deg, #4facfe, #00f2fe); }
-        .tile-2 { background: linear-gradient(145deg, #43e97b, #38f9d7); }
-        .tile-3 { background: linear-gradient(145deg, #f6d365, #fda085); }
-        .tile-4 { background: linear-gradient(145deg, #a18cd1, #fbc2eb); }
-        .tile-empty {
-            background: rgba(255, 255, 255, 0.2);
-            box-shadow: none;
-            border: 1px dashed rgba(0, 0, 0, 0.05);
-            cursor: default;
-            pointer-events: none;
-        }
-        @keyframes popOut {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.25); opacity: 0.8; }
-            100% { transform: scale(0); opacity: 0; }
-        }
-        .pop-out { animation: popOut 0.22s ease-out forwards; pointer-events: none; }
-        @keyframes dropIn {
-            0% { transform: translateY(-20px); opacity: 0.7; }
-            100% { transform: translateY(0); opacity: 1; }
-        }
-        .drop-in { animation: dropIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-        @keyframes floatUp {
-            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
-            100% { transform: translate(-50%, -60px) scale(1.3); opacity: 0; }
-        }
-        .score-float {
-            position: absolute;
-            font-weight: 800;
-            font-size: 1.5rem;
-            color: #ffffff;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-            pointer-events: none;
-            z-index: 50;
-            animation: floatUp 0.75s ease-out forwards;
-        }
-        @keyframes hintShake {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            25% { transform: scale(1.1) rotate(-6deg); }
-            75% { transform: scale(1.1) rotate(6deg); }
-        }
-        .hint-active {
-            animation: hintShake 0.6s ease-in-out infinite;
-            box-shadow: 0 0 0 3px #facc15, 0 0 15px rgba(250, 204, 21, 0.8);
-            z-index: 20;
-        }
-        .game-btn {
-            transition: all 0.15s ease;
-            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
-        }
-        .game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
-        .level-btn { transition: transform 0.12s ease; }
-        .level-btn:active { transform: scale(0.92); }
-        #user-chip { transition: all 0.2s ease; }
-        .avatar-dot {
-            width: 26px; height: 26px; border-radius: 50%;
-            display: inline-flex; align-items: center; justify-content: center;
-            font-size: 14px; font-weight: 700;
-        }
-        #debug-bar {
-            position: fixed;
-            left: 8px; right: 8px; bottom: 8px;
-            background: rgba(220, 38, 38, 0.95);
-            color: white;
-            font-size: 12px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            z-index: 9999;
-            display: none;
-            word-break: break-all;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>点击消消乐</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+.hidden { display: none !important; }
+#game-board {
+    display: grid;
+    gap: clamp(4px, 1vw, 10px);
+    padding: clamp(6px, 1.5vw, 14px);
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border-radius: clamp(16px, 2vw, 26px);
+    box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    width: 100%;
+    max-width: min(92vw, 92vh, 640px);
+    aspect-ratio: 1 / 1;
+    position: relative;
+}
+.tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: clamp(10px, 1.5vw, 18px);
+    cursor: pointer;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.2s ease, filter 0.15s ease;
+    position: relative;
+    font-size: clamp(1.4rem, 3.2vw, 3rem);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.tile:active { transform: scale(0.92); }
+.tile.highlight {
+    transform: scale(1.06);
+    z-index: 10;
+    filter: brightness(1.08);
+    box-shadow: 0 0 0 3px #ffffff, 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+.tile-0 { background: linear-gradient(145deg, #ff758c, #ff7eb3); }
+.tile-1 { background: linear-gradient(145deg, #4facfe, #00f2fe); }
+.tile-2 { background: linear-gradient(145deg, #43e97b, #38f9d7); }
+.tile-3 { background: linear-gradient(145deg, #f6d365, #fda085); }
+.tile-4 { background: linear-gradient(145deg, #a18cd1, #fbc2eb); }
+.tile-empty {
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+    border: 1px dashed rgba(0, 0, 0, 0.05);
+    cursor: default;
+    pointer-events: none;
+}
+@keyframes popOut {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.8; }
+    100% { transform: scale(0); opacity: 0; }
+}
+.pop-out { animation: popOut 0.22s ease-out forwards; pointer-events: none; }
+@keyframes dropIn {
+    0% { transform: translateY(-20px); opacity: 0.7; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+.drop-in { animation: dropIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+@keyframes floatUp {
+    0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -60px) scale(1.3); opacity: 0; }
+}
+.score-float {
+    position: absolute;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 50;
+    animation: floatUp 0.75s ease-out forwards;
+}
+@keyframes hintShake {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-6deg); }
+    75% { transform: scale(1.1) rotate(6deg); }
+}
+.hint-active {
+    animation: hintShake 0.6s ease-in-out infinite;
+    box-shadow: 0 0 0 3px #facc15, 0 0 15px rgba(250, 204, 21, 0.8);
+    z-index: 20;
+}
+.game-btn {
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+.game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
+.level-btn { transition: transform 0.12s ease; }
+.level-btn:active { transform: scale(0.92); }
+#user-chip { transition: all 0.2s ease; }
+.avatar-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+}
+</style>
 </head>
 <body class="flex flex-col items-center justify-center p-4">
 
-    <div id="debug-bar"></div>
-
     <!-- ================= 登录首页 ================= -->
-    <div id="login-page" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
+    <div id="authScreen" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
         <div class="bg-white/90 backdrop-blur-xl rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-white">
             <div class="text-6xl mb-4">🎮</div>
             <h1 class="text-3xl font-bold text-indigo-900 mb-2">点击消消乐</h1>
-            <p class="text-sm text-indigo-500 mb-8">登录后游戏进度自动保存到云端，换设备也能继续玩</p>
+            <p class="text-sm text-indigo-500 mb-6">登录后游戏进度自动保存到云端，换设备也能继续玩</p>
 
-            <button id="google-login-btn" type="button" class="game-btn w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center gap-3 text-base">
-                <svg class="w-5 h-5" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-                使用 Google 账号登录
+            <input id="authEmail" type="email" placeholder="邮箱" autocomplete="email"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold mb-3">
+            <input id="authPassword" type="password" placeholder="密码（至少6位）" autocomplete="current-password"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-indigo-900 font-semibold mb-4"
+                onkeydown="if(event.key==='Enter')signIn()">
+
+            <button onclick="signIn()" class="game-btn w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl mb-3">
+                登 录
             </button>
-            <div id="login-error" class="text-xs text-rose-500 font-semibold mt-3 is-hidden"></div>
+            <button onclick="signUp()" class="game-btn w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3 rounded-2xl mb-3">
+                注册新账号
+            </button>
 
-            <button id="guest-btn" type="button" class="mt-5 text-xs text-indigo-500 hover:text-indigo-700 font-semibold underline">
+            <div id="login-error" class="text-xs text-rose-500 font-semibold hidden mb-3"></div>
+
+            <button onclick="enterGuestMode()" class="text-xs text-indigo-400 hover:text-indigo-600 font-semibold underline">
                 先随便玩玩（不保存进度）
             </button>
         </div>
     </div>
 
     <!-- ================= 游戏主页面 ================= -->
-    <div id="game-page" class="w-full flex-col items-center is-hidden">
+    <div id="appScreen" class="w-full flex flex-col items-center hidden">
         <div class="w-full max-w-[640px] flex flex-col gap-3 mb-4">
             <div class="flex items-center justify-between">
                 <div>
@@ -165,7 +155,7 @@
                     <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="user-chip" class="game-btn is-hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
+                    <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
                         <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
                         <span id="user-name" class="max-w-[70px] truncate">玩家</span>
                     </button>
@@ -220,7 +210,7 @@
     </div>
 
     <!-- 游戏结束/过关弹窗 -->
-    <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm is-hidden items-center justify-center z-50 p-4">
+    <div id="modal-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-indigo-100 transform transition-all scale-95 opacity-0" id="modal-content">
             <div id="modal-emoji" class="text-6xl mb-3">🎉</div>
             <h2 id="modal-title" class="text-2xl font-bold text-indigo-900 mb-2">没有可消除的了</h2>
@@ -228,13 +218,13 @@
             <div class="bg-indigo-50 rounded-2xl p-4 mb-6">
                 <div class="text-xs font-semibold text-indigo-400 uppercase">本局最终得分</div>
                 <div id="modal-score" class="text-4xl font-bold text-indigo-900 mt-1">0</div>
-                <div id="modal-bonus" class="text-xs font-bold text-emerald-600 mt-1 is-hidden">+0 步数奖励！</div>
+                <div id="modal-bonus" class="text-xs font-bold text-emerald-600 mt-1 hidden">+0 步数奖励！</div>
             </div>
             <div class="flex gap-2">
                 <button id="modal-restart-btn" class="game-btn flex-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3.5 rounded-2xl text-base">
                     重玩本关
                 </button>
-                <button id="modal-next-btn" class="game-btn flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl text-base is-hidden">
+                <button id="modal-next-btn" class="game-btn flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold py-3.5 rounded-2xl text-base hidden">
                     下一关 →
                 </button>
             </div>
@@ -242,7 +232,7 @@
     </div>
 
     <!-- 关卡选择弹窗 -->
-    <div id="levels-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm is-hidden items-center justify-center z-50 p-4">
+    <div id="levels-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-indigo-100">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">🗺️ 选择关卡</h2>
@@ -253,7 +243,7 @@
     </div>
 
     <!-- 账号弹窗 -->
-    <div id="login-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm is-hidden items-center justify-center z-50 p-4">
+    <div id="login-overlay" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-indigo-100">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">👤 账号</h2>
@@ -272,641 +262,594 @@
         </div>
     </div>
 
-    <script>
-        // 全局错误显示到屏幕底部，方便排查
-        window.addEventListener('error', (e) => {
-            const bar = document.getElementById('debug-bar');
-            if (bar) {
-                bar.style.display = 'block';
-                bar.textContent = '脚本错误: ' + (e.message || e.error);
-            }
-        });
+<script>
+const ROWS = 8;
+const COLS = 8;
 
-        const ROWS = 8;
-        const COLS = 8;
+const LEVELS = [
+    { level: 1, target: 300, moves: 15, colors: 4 },
+    { level: 2, target: 500, moves: 16, colors: 4 },
+    { level: 3, target: 750, moves: 18, colors: 4 },
+    { level: 4, target: 900, moves: 18, colors: 5 },
+    { level: 5, target: 1200, moves: 20, colors: 5 },
+    { level: 6, target: 1500, moves: 22, colors: 5 },
+    { level: 7, target: 1800, moves: 22, colors: 5 },
+    { level: 8, target: 2200, moves: 24, colors: 5 },
+    { level: 9, target: 2600, moves: 25, colors: 5 },
+    { level: 10, target: 3000, moves: 26, colors: 5 },
+    { level: 11, target: 3500, moves: 28, colors: 5 },
+    { level: 12, target: 4200, moves: 30, colors: 5 },
+];
 
-        const LEVELS = [
-            { level: 1, target: 300, moves: 15, colors: 4 },
-            { level: 2, target: 500, moves: 16, colors: 4 },
-            { level: 3, target: 750, moves: 18, colors: 4 },
-            { level: 4, target: 900, moves: 18, colors: 5 },
-            { level: 5, target: 1200, moves: 20, colors: 5 },
-            { level: 6, target: 1500, moves: 22, colors: 5 },
-            { level: 7, target: 1800, moves: 22, colors: 5 },
-            { level: 8, target: 2200, moves: 24, colors: 5 },
-            { level: 9, target: 2600, moves: 25, colors: 5 },
-            { level: 10, target: 3000, moves: 26, colors: 5 },
-            { level: 11, target: 3500, moves: 28, colors: 5 },
-            { level: 12, target: 4200, moves: 30, colors: 5 },
-        ];
+const THEMES = [
+    ['🍓', '💧', '🍏', '🍊', '🍇'],
+    ['🐶', '🐳', '🐸', '🐱', '🦄'],
+    ['❤️', '💎', '🍀', '⭐', '🔮'],
+];
 
-        const THEMES = [
-            ['🍓', '💧', '🍏', '🍊', '🍇'],
-            ['🐶', '🐳', '🐸', '🐱', '🦄'],
-            ['❤️', '💎', '🍀', '⭐', '🔮'],
-        ];
+let currentThemeIdx = 0;
+let currentLevelIdx = 0;
+let unlockedLevel = 1;
+let board = [];
+let score = 0;
+let movesLeft = 15;
+let isAnimating = false;
+let soundEnabled = true;
+let synth = null;
 
-        let currentThemeIdx = 0;
-        let currentLevelIdx = 0;
-        let unlockedLevel = 1;
-        let board = [];
-        let score = 0;
-        let movesLeft = 15;
-        let isAnimating = false;
-        let soundEnabled = true;
-        let synth = null;
+const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // 安全初始化 Supabase
-        let supabase = null;
-        let currentUser = null;
+let currentUser = null;
+
+function showToast(msg, isErr = false) {
+    const el = document.getElementById('login-error');
+    el.textContent = msg;
+    el.style.color = isErr ? '#e11d48' : '#4f46e5';
+    el.classList.remove('hidden');
+    setTimeout(() => { if (el.textContent === msg) el.classList.add('hidden'); }, 3000);
+}
+
+async function signUp() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if (!email || !password) return showToast('请输入邮箱和密码', true);
+    if (password.length < 6) return showToast('密码至少 6 位', true);
+    const { error } = await db.auth.signUp({ email, password });
+    if (error) return showToast(error.message, true);
+    showToast('注册成功，请登录或查收邮箱确认');
+}
+
+async function signIn() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if (!email || !password) return showToast('请输入邮箱和密码', true);
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) return showToast(error.message, true);
+}
+
+async function signOut() {
+    await db.auth.signOut();
+    location.reload();
+}
+
+function showGamePage() {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+}
+
+function showLoginPage() {
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+}
+
+function enterGuestMode() {
+    showGamePage();
+    unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
+    updateUserUI();
+    startLevel(currentLevelIdx);
+}
+
+db.auth.onAuthStateChange(async (_event, session) => {
+    if (session?.user) {
+        const user = session.user;
+        currentUser = {
+            id: user.id,
+            username: user.email,
+            unlocked: 1,
+            bestScore: 0,
+            currentLevel: 0
+        };
+        await loadProgress();
+        applyUserToGame();
+        updateUserUI();
+        showGamePage();
+        startLevel(currentLevelIdx);
+    } else {
+        currentUser = null;
+        updateUserUI();
+    }
+});
+
+async function loadProgress() {
+    if (!currentUser) return;
+    try {
+        const { data, error } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+        if (error) { console.warn(error); return; }
+        if (data) {
+            currentUser.unlocked = data.unlocked || 1;
+            currentUser.bestScore = data.best_score || 0;
+            currentUser.currentLevel = data.current_level || 0;
+        } else {
+            await db.from('profiles').insert({
+                id: currentUser.id,
+                unlocked: 1,
+                best_score: 0,
+                current_level: 0
+            });
+        }
+    } catch (e) { console.warn(e); }
+}
+
+let progressTimer = null;
+function syncProgressToUser(immediate = false) {
+    if (!currentUser) return;
+    if (unlockedLevel > currentUser.unlocked) currentUser.unlocked = unlockedLevel;
+    if (score > currentUser.bestScore) currentUser.bestScore = score;
+    currentUser.currentLevel = currentLevelIdx;
+
+    clearTimeout(progressTimer);
+    const send = async () => {
         try {
-            const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
-            const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
-            if (window.supabase && window.supabase.createClient) {
-                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            await db.from('profiles').upsert({
+                id: currentUser.id,
+                unlocked: currentUser.unlocked,
+                best_score: currentUser.bestScore,
+                current_level: currentUser.currentLevel,
+                updated_at: new Date().toISOString()
+            });
+        } catch (e) { console.warn(e); }
+    };
+    if (immediate) send();
+    else progressTimer = setTimeout(send, 800);
+}
+
+function applyUserToGame() {
+    if (!currentUser) return;
+    unlockedLevel = currentUser.unlocked || 1;
+    currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
+}
+
+function updateUserUI() {
+    const userChip = document.getElementById('user-chip');
+    const userName = document.getElementById('user-name');
+    const userAvatar = document.getElementById('user-avatar');
+    if (currentUser) {
+        userChip.classList.remove('hidden');
+        userChip.classList.add('flex');
+        userName.textContent = currentUser.username;
+        userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
+    } else {
+        userChip.classList.add('hidden');
+        userChip.classList.remove('flex');
+    }
+}
+
+const loginOverlay = document.getElementById('login-overlay');
+const loggedInName = document.getElementById('logged-in-name');
+const loggedInProgress = document.getElementById('logged-in-progress');
+const logoutBtn = document.getElementById('logout-btn');
+const closeLoginBtn = document.getElementById('close-login-btn');
+const userChip = document.getElementById('user-chip');
+
+function openLoginModal() {
+    if (currentUser) {
+        loggedInName.textContent = currentUser.username;
+        loggedInProgress.textContent =
+            `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
+    }
+    loginOverlay.classList.remove('hidden');
+    loginOverlay.classList.add('flex');
+}
+
+function closeLoginModal() {
+    loginOverlay.classList.add('hidden');
+    loginOverlay.classList.remove('flex');
+}
+
+userChip.addEventListener('click', openLoginModal);
+closeLoginBtn.addEventListener('click', closeLoginModal);
+logoutBtn.addEventListener('click', signOut);
+
+const boardEl = document.getElementById('game-board');
+const levelBadgeEl = document.getElementById('level-badge');
+const targetTextEl = document.getElementById('target-text');
+const progressBarEl = document.getElementById('progress-bar');
+const scoreEl = document.getElementById('score-display');
+const movesEl = document.getElementById('moves-display');
+const bestEl = document.getElementById('best-display');
+const levelsBtn = document.getElementById('levels-btn');
+const levelsOverlay = document.getElementById('levels-overlay');
+const levelsGrid = document.getElementById('levels-grid');
+const closeLevelsBtn = document.getElementById('close-levels-btn');
+const soundBtn = document.getElementById('sound-btn');
+const hintBtn = document.getElementById('hint-btn');
+const themeBtn = document.getElementById('theme-btn');
+const restartBtn = document.getElementById('restart-btn');
+const modalOverlay = document.getElementById('modal-overlay');
+const modalContent = document.getElementById('modal-content');
+const modalEmoji = document.getElementById('modal-emoji');
+const modalTitle = document.getElementById('modal-title');
+const modalDesc = document.getElementById('modal-desc');
+const modalScore = document.getElementById('modal-score');
+const modalBonus = document.getElementById('modal-bonus');
+const modalRestartBtn = document.getElementById('modal-restart-btn');
+const modalNextBtn = document.getElementById('modal-next-btn');
+
+function initAudio() {
+    if (!synth && typeof Tone !== 'undefined') {
+        try {
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: 'triangle', partials: [1, 0.35, 0.12] },
+                envelope: { attack: 0.005, decay: 0.35, sustain: 0.08, release: 0.9 }
+            }).toDestination();
+            synth.volume.value = -8;
+        } catch (e) { console.warn(e); }
+    }
+}
+
+function playPopSound(count) {
+    if (!soundEnabled || !synth) return;
+    try {
+        if (Tone.context.state !== 'running') Tone.context.resume();
+        const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+        const idx = Math.min(count - 2, notes.length - 1);
+        synth.triggerAttackRelease(notes[Math.max(0, idx)], '8n');
+        if (count >= 5) {
+            setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 60);
+            setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 120);
+        }
+    } catch (e) {}
+}
+
+function playWinSound() {
+    if (!soundEnabled || !synth) return;
+    try {
+        ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+            setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 120);
+        });
+    } catch (e) {}
+}
+
+function startLevel(idx) {
+    currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const cfg = LEVELS[currentLevelIdx];
+    board = [];
+    score = 0;
+    movesLeft = cfg.moves;
+    isAnimating = false;
+
+    for (let r = 0; r < ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < COLS; c++) {
+            row.push(Math.floor(Math.random() * cfg.colors));
+        }
+        board.push(row);
+    }
+
+    boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+    boardEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
+
+    closeModal();
+    closeLevelsModal();
+    updateStats();
+    renderBoard();
+}
+
+function renderBoard(animateDrop = false) {
+    boardEl.innerHTML = '';
+    const icons = THEMES[currentThemeIdx];
+
+    for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+            const val = board[r][c];
+            const tile = document.createElement('div');
+            tile.dataset.r = r;
+            tile.dataset.c = c;
+
+            if (val === -1) {
+                tile.className = 'tile tile-empty';
             } else {
-                console.warn('Supabase 库未加载');
-            }
-        } catch (e) {
-            console.warn('Supabase 初始化失败', e);
-        }
+                tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
+                tile.textContent = icons[val];
 
-        function showGamePage() {
-            document.getElementById('login-page').classList.add('is-hidden');
-            const gp = document.getElementById('game-page');
-            gp.classList.remove('is-hidden');
-            gp.classList.add('flex');
-        }
-
-        function showLoginPage() {
-            document.getElementById('login-page').classList.remove('is-hidden');
-            const gp = document.getElementById('game-page');
-            gp.classList.add('is-hidden');
-            gp.classList.remove('flex');
-        }
-
-        function enterGuestMode() {
-            showGamePage();
-            unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-            updateUserUI();
-            startLevel(currentLevelIdx);
-        }
-
-        async function loginWithGoogle() {
-            const el = document.getElementById('login-error');
-            if (!supabase) {
-                el.textContent = 'Supabase 未加载，请检查网络后刷新';
-                el.classList.remove('is-hidden');
-                return;
-            }
-            el.textContent = '正在跳转到 Google...';
-            el.classList.remove('is-hidden');
-            try {
-                const { error } = await supabase.auth.signInWithOAuth({
-                    provider: 'google',
-                    options: {
-                        redirectTo: window.location.origin + window.location.pathname
-                    }
+                tile.addEventListener('mouseenter', () => {
+                    if (isAnimating) return;
+                    highlightGroup(r, c);
                 });
-                if (error) el.textContent = error.message || '登录失败';
-            } catch (e) {
-                el.textContent = e.message || '网络错误';
-            }
-        }
+                tile.addEventListener('mouseleave', () => clearHighlights());
+                tile.addEventListener('touchstart', () => {
+                    if (isAnimating) return;
+                    highlightGroup(r, c);
+                }, { passive: true });
+                tile.addEventListener('touchend', () => {
+                    setTimeout(clearHighlights, 150);
+                }, { passive: true });
 
-        document.getElementById('google-login-btn').addEventListener('click', loginWithGoogle);
-        document.getElementById('guest-btn').addEventListener('click', enterGuestMode);
-
-        if (supabase) {
-            supabase.auth.onAuthStateChange(async (event, session) => {
-                if (session?.user) {
-                    const user = session.user;
-                    currentUser = {
-                        id: user.id,
-                        username: user.email,
-                        unlocked: 1,
-                        bestScore: 0,
-                        currentLevel: 0
-                    };
-                    await loadProgress();
-                    applyUserToGame();
-                    updateUserUI();
-                    showGamePage();
-                    startLevel(currentLevelIdx);
-                } else {
-                    currentUser = null;
-                    updateUserUI();
-                }
-            });
-        }
-
-        async function loadProgress() {
-            if (!currentUser || !supabase) return;
-            try {
-                const { data, error } = await supabase
-                    .from('profiles')
-                    .select('*')
-                    .eq('id', currentUser.id)
-                    .maybeSingle();
-                if (error) { console.warn('读取进度失败', error); return; }
-                if (data) {
-                    currentUser.unlocked = data.unlocked || 1;
-                    currentUser.bestScore = data.best_score || 0;
-                    currentUser.currentLevel = data.current_level || 0;
-                } else {
-                    await supabase.from('profiles').insert({
-                        id: currentUser.id,
-                        unlocked: 1,
-                        best_score: 0,
-                        current_level: 0
-                    });
-                }
-            } catch (e) { console.warn('loadProgress 异常', e); }
-        }
-
-        let progressTimer = null;
-        function syncProgressToUser(immediate = false) {
-            if (!currentUser || !supabase) return;
-            if (unlockedLevel > currentUser.unlocked) currentUser.unlocked = unlockedLevel;
-            if (score > currentUser.bestScore) currentUser.bestScore = score;
-            currentUser.currentLevel = currentLevelIdx;
-
-            clearTimeout(progressTimer);
-            const send = async () => {
-                try {
-                    const { error } = await supabase.from('profiles').upsert({
-                        id: currentUser.id,
-                        unlocked: currentUser.unlocked,
-                        best_score: currentUser.bestScore,
-                        current_level: currentUser.currentLevel,
-                        updated_at: new Date().toISOString()
-                    });
-                    if (error) console.warn('保存进度失败', error);
-                } catch (e) { console.warn('syncProgress 异常', e); }
-            };
-            if (immediate) send();
-            else progressTimer = setTimeout(send, 800);
-        }
-
-        async function logoutUser() {
-            if (supabase) {
-                try { await supabase.auth.signOut(); } catch (e) {}
-            }
-            currentUser = null;
-            updateUserUI();
-            closeLoginModal();
-            showLoginPage();
-        }
-
-        function applyUserToGame() {
-            if (!currentUser) return;
-            unlockedLevel = currentUser.unlocked || 1;
-            currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
-        }
-
-        function updateUserUI() {
-            const userChip = document.getElementById('user-chip');
-            const userName = document.getElementById('user-name');
-            const userAvatar = document.getElementById('user-avatar');
-            if (currentUser) {
-                userChip.classList.remove('is-hidden');
-                userChip.classList.add('flex');
-                userName.textContent = currentUser.username;
-                userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
-            } else {
-                userChip.classList.add('is-hidden');
-                userChip.classList.remove('flex');
-            }
-        }
-
-        const loginOverlay = document.getElementById('login-overlay');
-        const loggedInName = document.getElementById('logged-in-name');
-        const loggedInProgress = document.getElementById('logged-in-progress');
-        const logoutBtn = document.getElementById('logout-btn');
-        const closeLoginBtn = document.getElementById('close-login-btn');
-        const userChip = document.getElementById('user-chip');
-
-        function openLoginModal() {
-            if (currentUser) {
-                loggedInName.textContent = currentUser.username;
-                loggedInProgress.textContent =
-                    `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
-            }
-            loginOverlay.classList.remove('is-hidden');
-            loginOverlay.classList.add('flex');
-        }
-
-        function closeLoginModal() {
-            loginOverlay.classList.add('is-hidden');
-            loginOverlay.classList.remove('flex');
-        }
-
-        userChip.addEventListener('click', openLoginModal);
-        closeLoginBtn.addEventListener('click', closeLoginModal);
-        logoutBtn.addEventListener('click', logoutUser);
-
-        // ==========================================
-        // 游戏逻辑
-        // ==========================================
-        const boardEl = document.getElementById('game-board');
-        const levelBadgeEl = document.getElementById('level-badge');
-        const targetTextEl = document.getElementById('target-text');
-        const progressBarEl = document.getElementById('progress-bar');
-        const scoreEl = document.getElementById('score-display');
-        const movesEl = document.getElementById('moves-display');
-        const bestEl = document.getElementById('best-display');
-        const levelsBtn = document.getElementById('levels-btn');
-        const levelsOverlay = document.getElementById('levels-overlay');
-        const levelsGrid = document.getElementById('levels-grid');
-        const closeLevelsBtn = document.getElementById('close-levels-btn');
-        const soundBtn = document.getElementById('sound-btn');
-        const hintBtn = document.getElementById('hint-btn');
-        const themeBtn = document.getElementById('theme-btn');
-        const restartBtn = document.getElementById('restart-btn');
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalContent = document.getElementById('modal-content');
-        const modalEmoji = document.getElementById('modal-emoji');
-        const modalTitle = document.getElementById('modal-title');
-        const modalDesc = document.getElementById('modal-desc');
-        const modalScore = document.getElementById('modal-score');
-        const modalBonus = document.getElementById('modal-bonus');
-        const modalRestartBtn = document.getElementById('modal-restart-btn');
-        const modalNextBtn = document.getElementById('modal-next-btn');
-
-        function initAudio() {
-            if (!synth && typeof Tone !== 'undefined') {
-                try {
-                    synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: 'triangle', partials: [1, 0.35, 0.12] },
-                        envelope: { attack: 0.005, decay: 0.35, sustain: 0.08, release: 0.9 }
-                    }).toDestination();
-                    synth.volume.value = -8;
-                } catch (e) { console.warn('音频初始化失败', e); }
-            }
-        }
-
-        function playPopSound(count) {
-            if (!soundEnabled || !synth) return;
-            try {
-                if (Tone.context.state !== 'running') Tone.context.resume();
-                const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
-                const idx = Math.min(count - 2, notes.length - 1);
-                synth.triggerAttackRelease(notes[Math.max(0, idx)], '8n');
-                if (count >= 5) {
-                    setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 60);
-                    setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 120);
-                }
-            } catch (e) {}
-        }
-
-        function playWinSound() {
-            if (!soundEnabled || !synth) return;
-            try {
-                ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
-                    setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 120);
+                tile.addEventListener('click', () => {
+                    initAudio();
+                    handleTileClick(r, c);
                 });
-            } catch (e) {}
-        }
-
-        function startLevel(idx) {
-            currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
-            const cfg = LEVELS[currentLevelIdx];
-            board = [];
-            score = 0;
-            movesLeft = cfg.moves;
-            isAnimating = false;
-
-            for (let r = 0; r < ROWS; r++) {
-                const row = [];
-                for (let c = 0; c < COLS; c++) {
-                    row.push(Math.floor(Math.random() * cfg.colors));
-                }
-                board.push(row);
             }
-
-            boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
-            boardEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
-
-            closeModal();
-            closeLevelsModal();
-            updateStats();
-            renderBoard();
+            boardEl.appendChild(tile);
         }
+    }
+}
 
-        function renderBoard(animateDrop = false) {
-            boardEl.innerHTML = '';
-            const icons = THEMES[currentThemeIdx];
+function findConnectedGroup(startR, startC) {
+    const target = board[startR][startC];
+    if (target === -1) return [];
 
-            for (let r = 0; r < ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    const val = board[r][c];
-                    const tile = document.createElement('div');
-                    tile.dataset.r = r;
-                    tile.dataset.c = c;
+    const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    const queue = [[startR, startC]];
+    const group = [];
+    visited[startR][startC] = true;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-                    if (val === -1) {
-                        tile.className = 'tile tile-empty';
-                    } else {
-                        tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
-                        tile.textContent = icons[val];
-
-                        tile.addEventListener('mouseenter', () => {
-                            if (isAnimating) return;
-                            highlightGroup(r, c);
-                        });
-                        tile.addEventListener('mouseleave', () => clearHighlights());
-                        tile.addEventListener('touchstart', () => {
-                            if (isAnimating) return;
-                            highlightGroup(r, c);
-                        }, { passive: true });
-                        tile.addEventListener('touchend', () => {
-                            setTimeout(clearHighlights, 150);
-                        }, { passive: true });
-
-                        tile.addEventListener('click', () => {
-                            initAudio();
-                            handleTileClick(r, c);
-                        });
-                    }
-                    boardEl.appendChild(tile);
+    while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        group.push([r, c]);
+        for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                if (!visited[nr][nc] && board[nr][nc] === target) {
+                    visited[nr][nc] = true;
+                    queue.push([nr, nc]);
                 }
             }
         }
+    }
+    return group;
+}
 
-        function findConnectedGroup(startR, startC) {
-            const target = board[startR][startC];
-            if (target === -1) return [];
+function highlightGroup(r, c) {
+    clearHighlights();
+    const group = findConnectedGroup(r, c);
+    if (group.length < 2) return;
+    group.forEach(([gr, gc]) => {
+        const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
+        if (el) el.classList.add('highlight');
+    });
+}
 
-            const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
-            const queue = [[startR, startC]];
-            const group = [];
-            visited[startR][startC] = true;
-            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+function clearHighlights() {
+    boardEl.querySelectorAll('.highlight, .hint-active').forEach(el => {
+        el.classList.remove('highlight', 'hint-active');
+    });
+}
 
-            while (queue.length > 0) {
-                const [r, c] = queue.shift();
-                group.push([r, c]);
-                for (const [dr, dc] of dirs) {
-                    const nr = r + dr;
-                    const nc = c + dc;
-                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
-                        if (!visited[nr][nc] && board[nr][nc] === target) {
-                            visited[nr][nc] = true;
-                            queue.push([nr, nc]);
-                        }
-                    }
-                }
+function handleTileClick(r, c) {
+    if (isAnimating) return;
+    const group = findConnectedGroup(r, c);
+
+    if (group.length < 2) {
+        const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+        if (el) {
+            el.style.transform = 'scale(0.85)';
+            setTimeout(() => { el.style.transform = ''; }, 120);
+        }
+        return;
+    }
+
+    isAnimating = true;
+    clearHighlights();
+    movesLeft = Math.max(0, movesLeft - 1);
+    playPopSound(group.length);
+
+    const gainedScore = group.length * group.length * 5;
+    score += gainedScore;
+
+    const clickedEl = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+    if (clickedEl) showScoreFloat(clickedEl, `+${gainedScore}`);
+
+    group.forEach(([gr, gc]) => {
+        const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
+        if (el) el.classList.add('pop-out');
+        board[gr][gc] = -1;
+    });
+
+    setTimeout(() => {
+        applyGravityAndRefill();
+        updateStats();
+        renderBoard(true);
+        isAnimating = false;
+        checkGameStatus();
+        syncProgressToUser();
+    }, 220);
+}
+
+function showScoreFloat(targetEl, text) {
+    const floatEl = document.createElement('div');
+    floatEl.className = 'score-float';
+    floatEl.textContent = text;
+    const rect = targetEl.getBoundingClientRect();
+    const boardRect = boardEl.getBoundingClientRect();
+    floatEl.style.left = `${rect.left - boardRect.left + rect.width / 2}px`;
+    floatEl.style.top = `${rect.top - boardRect.top}px`;
+    boardEl.appendChild(floatEl);
+    setTimeout(() => floatEl.remove(), 750);
+}
+
+function applyGravityAndRefill() {
+    const cfg = LEVELS[currentLevelIdx];
+    for (let c = 0; c < COLS; c++) {
+        let writeRow = ROWS - 1;
+        for (let r = ROWS - 1; r >= 0; r--) {
+            if (board[r][c] !== -1) {
+                board[writeRow][c] = board[r][c];
+                if (writeRow !== r) board[r][c] = -1;
+                writeRow--;
             }
-            return group;
         }
-
-        function highlightGroup(r, c) {
-            clearHighlights();
-            const group = findConnectedGroup(r, c);
-            if (group.length < 2) return;
-            group.forEach(([gr, gc]) => {
-                const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
-                if (el) el.classList.add('highlight');
-            });
+        for (let r = writeRow; r >= 0; r--) {
+            board[r][c] = Math.floor(Math.random() * cfg.colors);
         }
+    }
+}
 
-        function clearHighlights() {
-            boardEl.querySelectorAll('.highlight, .hint-active').forEach(el => {
-                el.classList.remove('highlight', 'hint-active');
-            });
-        }
+function updateStats() {
+    const cfg = LEVELS[currentLevelIdx];
+    levelBadgeEl.textContent = `第 ${cfg.level} 关`;
+    scoreEl.textContent = score;
+    movesEl.textContent = movesLeft;
+    bestEl.textContent = `第${unlockedLevel}关`;
+    targetTextEl.textContent = `${score} / ${cfg.target}`;
+    const pct = Math.min(100, Math.round((score / cfg.target) * 100));
+    progressBarEl.style.width = `${pct}%`;
+}
 
-        function handleTileClick(r, c) {
-            if (isAnimating) return;
-            const group = findConnectedGroup(r, c);
-
-            if (group.length < 2) {
-                const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-                if (el) {
-                    el.style.transform = 'scale(0.85)';
-                    setTimeout(() => { el.style.transform = ''; }, 120);
-                }
-                return;
+function findAnyValidMove() {
+    for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+            if (board[r][c] !== -1) {
+                const group = findConnectedGroup(r, c);
+                if (group.length >= 2) return group;
             }
-
-            isAnimating = true;
-            clearHighlights();
-            movesLeft = Math.max(0, movesLeft - 1);
-            playPopSound(group.length);
-
-            const gainedScore = group.length * group.length * 5;
-            score += gainedScore;
-
-            const clickedEl = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-            if (clickedEl) showScoreFloat(clickedEl, `+${gainedScore}`);
-
-            group.forEach(([gr, gc]) => {
-                const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
-                if (el) el.classList.add('pop-out');
-                board[gr][gc] = -1;
-            });
-
-            setTimeout(() => {
-                applyGravityAndRefill();
-                updateStats();
-                renderBoard(true);
-                isAnimating = false;
-                checkGameStatus();
-                syncProgressToUser();
-            }, 220);
         }
+    }
+    return null;
+}
 
-        function showScoreFloat(targetEl, text) {
-            const floatEl = document.createElement('div');
-            floatEl.className = 'score-float';
-            floatEl.textContent = text;
-            const rect = targetEl.getBoundingClientRect();
-            const boardRect = boardEl.getBoundingClientRect();
-            floatEl.style.left = `${rect.left - boardRect.left + rect.width / 2}px`;
-            floatEl.style.top = `${rect.top - boardRect.top}px`;
-            boardEl.appendChild(floatEl);
-            setTimeout(() => floatEl.remove(), 750);
+function checkGameStatus() {
+    const cfg = LEVELS[currentLevelIdx];
+
+    if (score >= cfg.target) {
+        const bonus = movesLeft * 20;
+        score += bonus;
+        updateStats();
+
+        if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
+            unlockedLevel = cfg.level + 1;
+            localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
         }
+        syncProgressToUser(true);
 
-        function applyGravityAndRefill() {
-            const cfg = LEVELS[currentLevelIdx];
+        modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
+        modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
+        modalDesc.textContent = movesLeft > 0 ? `还剩 ${movesLeft} 步，太厉害了！` : '压哨达标，惊险过关！';
+        modalBonus.textContent = `+${bonus} 剩余步数奖励！`;
+        modalBonus.classList.toggle('hidden', bonus <= 0);
+        modalScore.textContent = score;
+
+        if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('hidden');
+        else modalNextBtn.classList.add('hidden');
+
+        playWinSound();
+        openModal();
+        return;
+    }
+
+    if (movesLeft <= 0) {
+        modalEmoji.textContent = '😢';
+        modalTitle.textContent = '步数用完啦';
+        modalDesc.textContent = `距离目标还差 ${cfg.target - score} 分，再试一次吧！`;
+        modalBonus.classList.add('hidden');
+        modalScore.textContent = score;
+        modalNextBtn.classList.add('hidden');
+        syncProgressToUser(true);
+        openModal();
+        return;
+    }
+
+    if (!findAnyValidMove()) {
+        for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
-                let writeRow = ROWS - 1;
-                for (let r = ROWS - 1; r >= 0; r--) {
-                    if (board[r][c] !== -1) {
-                        board[writeRow][c] = board[r][c];
-                        if (writeRow !== r) board[r][c] = -1;
-                        writeRow--;
-                    }
-                }
-                for (let r = writeRow; r >= 0; r--) {
-                    board[r][c] = Math.floor(Math.random() * cfg.colors);
-                }
+                board[r][c] = Math.floor(Math.random() * cfg.colors);
             }
         }
+        renderBoard(true);
+    }
+}
 
-        function updateStats() {
-            const cfg = LEVELS[currentLevelIdx];
-            levelBadgeEl.textContent = `第 ${cfg.level} 关`;
-            scoreEl.textContent = score;
-            movesEl.textContent = movesLeft;
-            bestEl.textContent = `第${unlockedLevel}关`;
-            targetTextEl.textContent = `${score} / ${cfg.target}`;
-            const pct = Math.min(100, Math.round((score / cfg.target) * 100));
-            progressBarEl.style.width = `${pct}%`;
-        }
-
-        function findAnyValidMove() {
-            for (let r = 0; r < ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    if (board[r][c] !== -1) {
-                        const group = findConnectedGroup(r, c);
-                        if (group.length >= 2) return group;
-                    }
-                }
-            }
-            return null;
-        }
-
-        function checkGameStatus() {
-            const cfg = LEVELS[currentLevelIdx];
-
-            if (score >= cfg.target) {
-                const bonus = movesLeft * 20;
-                score += bonus;
-                updateStats();
-
-                if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
-                    unlockedLevel = cfg.level + 1;
-                    localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
-                }
-                syncProgressToUser(true);
-
-                modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
-                modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
-                modalDesc.textContent = movesLeft > 0 ? `还剩 ${movesLeft} 步，太厉害了！` : '压哨达标，惊险过关！';
-                modalBonus.textContent = `+${bonus} 剩余步数奖励！`;
-                modalBonus.classList.toggle('is-hidden', bonus <= 0);
-                modalScore.textContent = score;
-
-                if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('is-hidden');
-                else modalNextBtn.classList.add('is-hidden');
-
-                playWinSound();
-                openModal();
-                return;
-            }
-
-            if (movesLeft <= 0) {
-                modalEmoji.textContent = '😢';
-                modalTitle.textContent = '步数用完啦';
-                modalDesc.textContent = `距离目标还差 ${cfg.target - score} 分，再试一次吧！`;
-                modalBonus.classList.add('is-hidden');
-                modalScore.textContent = score;
-                modalNextBtn.classList.add('is-hidden');
-                syncProgressToUser(true);
-                openModal();
-                return;
-            }
-
-            if (!findAnyValidMove()) {
-                for (let r = 0; r < ROWS; r++) {
-                    for (let c = 0; c < COLS; c++) {
-                        board[r][c] = Math.floor(Math.random() * cfg.colors);
-                    }
-                }
-                renderBoard(true);
-            }
-        }
-
-        function openLevelsModal() {
-            levelsGrid.innerHTML = '';
-            LEVELS.forEach((cfg, idx) => {
-                const isUnlocked = cfg.level <= unlockedLevel;
-                const isCurrent = idx === currentLevelIdx;
-                const btn = document.createElement('button');
-                btn.className = `level-btn rounded-2xl p-3 font-bold text-center border-2 ${
-                    isCurrent
-                        ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
-                        : isUnlocked
-                            ? 'bg-indigo-50 text-indigo-800 border-indigo-100 hover:bg-indigo-100'
-                            : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                }`;
-                btn.innerHTML = isUnlocked
-                    ? `<div class="text-lg">${cfg.level}</div><div class="text-[10px] opacity-80">${cfg.target}分</div>`
-                    : `<div class="text-lg">🔒</div><div class="text-[10px]">${cfg.level}</div>`;
-                if (isUnlocked) btn.addEventListener('click', () => {
-                    startLevel(idx);
-                    closeLevelsModal();
-                });
-                levelsGrid.appendChild(btn);
-            });
-            levelsOverlay.classList.remove('is-hidden');
-            levelsOverlay.classList.add('flex');
-        }
-
-        function closeLevelsModal() {
-            levelsOverlay.classList.add('is-hidden');
-            levelsOverlay.classList.remove('flex');
-        }
-
-        function openModal() {
-            modalOverlay.classList.remove('is-hidden');
-            modalOverlay.classList.add('flex');
-            setTimeout(() => {
-                modalContent.classList.remove('scale-95', 'opacity-0');
-                modalContent.classList.add('scale-100', 'opacity-100');
-            }, 20);
-        }
-
-        function closeModal() {
-            modalContent.classList.remove('scale-100', 'opacity-100');
-            modalContent.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => {
-                modalOverlay.classList.add('is-hidden');
-                modalOverlay.classList.remove('flex');
-            }, 150);
-        }
-
-        levelsBtn.addEventListener('click', openLevelsModal);
-        closeLevelsBtn.addEventListener('click', closeLevelsModal);
-
-        soundBtn.addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+function openLevelsModal() {
+    levelsGrid.innerHTML = '';
+    LEVELS.forEach((cfg, idx) => {
+        const isUnlocked = cfg.level <= unlockedLevel;
+        const isCurrent = idx === currentLevelIdx;
+        const btn = document.createElement('button');
+        btn.className = `level-btn rounded-2xl p-3 font-bold text-center border-2 ${
+            isCurrent
+                ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
+                : isUnlocked
+                    ? 'bg-indigo-50 text-indigo-800 border-indigo-100 hover:bg-indigo-100'
+                    : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+        }`;
+        btn.innerHTML = isUnlocked
+            ? `<div class="text-lg">${cfg.level}</div><div class="text-[10px] opacity-80">${cfg.target}分</div>`
+            : `<div class="text-lg">🔒</div><div class="text-[10px]">${cfg.level}</div>`;
+        if (isUnlocked) btn.addEventListener('click', () => {
+            startLevel(idx);
+            closeLevelsModal();
         });
+        levelsGrid.appendChild(btn);
+    });
+    levelsOverlay.classList.remove('hidden');
+    levelsOverlay.classList.add('flex');
+}
 
-        hintBtn.addEventListener('click', () => {
-            if (isAnimating) return;
-            clearHighlights();
-            const group = findAnyValidMove();
-            if (group) {
-                group.forEach(([r, c]) => {
-                    const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-                    if (el) el.classList.add('hint-active');
-                });
-            }
+function closeLevelsModal() {
+    levelsOverlay.classList.add('hidden');
+    levelsOverlay.classList.remove('flex');
+}
+
+function openModal() {
+    modalOverlay.classList.remove('hidden');
+    modalOverlay.classList.add('flex');
+    setTimeout(() => {
+        modalContent.classList.remove('scale-95', 'opacity-0');
+        modalContent.classList.add('scale-100', 'opacity-100');
+    }, 20);
+}
+
+function closeModal() {
+    modalContent.classList.remove('scale-100', 'opacity-100');
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+        modalOverlay.classList.add('hidden');
+        modalOverlay.classList.remove('flex');
+    }, 150);
+}
+
+levelsBtn.addEventListener('click', openLevelsModal);
+closeLevelsBtn.addEventListener('click', closeLevelsModal);
+
+soundBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+});
+
+hintBtn.addEventListener('click', () => {
+    if (isAnimating) return;
+    clearHighlights();
+    const group = findAnyValidMove();
+    if (group) {
+        group.forEach(([r, c]) => {
+            const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+            if (el) el.classList.add('hint-active');
         });
+    }
+});
 
-        themeBtn.addEventListener('click', () => {
-            currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
-            renderBoard(false);
-        });
+themeBtn.addEventListener('click', () => {
+    currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+    renderBoard(false);
+});
 
-        restartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
-        modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
-        modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
-
-        // 启动：默认显示登录页，不阻塞任何按钮
-        window.addEventListener('DOMContentLoaded', () => {
-            if (supabase) {
-                supabase.auth.getSession().then(({ data }) => {
-                    if (data?.session?.user) {
-                        // 从 Google 跳回来，有 session，直接进游戏
-                    }
-                }).catch(() => {});
-            }
-        });
-    </script>
+restartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
+modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
+modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
+</script>
 </body>
 </html>
