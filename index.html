@@ -103,9 +103,9 @@ body {
 /* 图里空白区域：动态数字 */
 .dyn-level {
     position: absolute;
-    left: 39%;
-    top: 5.4%;
-    transform: translateY(-50%);
+    left: 50%;
+    top: 6%;
+    transform: translate(-50%, -50%);
     font-size: clamp(14px, 3.6vw, 22px);
     font-weight: 900;
     color: #fff;
@@ -114,28 +114,34 @@ body {
 }
 .dyn-target {
     position: absolute;
-    right: 13%;
-    top: 22.6%;
+    right: 14%;
+    top: 22%;
     transform: translateY(-50%);
     font-size: clamp(11px, 2.6vw, 16px);
     font-weight: 800;
     color: #3f4a6b;
     pointer-events: none;
 }
-.dyn-score {
-    position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%);
-    font-size: clamp(16px, 4vw, 26px); font-weight: 900; color: #4a2a00;
-    pointer-events: none;
+    .card-score {
+    position: absolute;
+    left: 16.2%;
+    top: 29.5%;
+    transform: translate(-50%, -50%);
+    text-align: center;
 }
-.dyn-moves {
-    position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%);
-    font-size: clamp(16px, 4vw, 26px); font-weight: 900; color: #b35400;
-    pointer-events: none;
+.card-moves {
+    position: absolute;
+    left: 50%;
+    top: 29.5%;
+    transform: translate(-50%, -50%);
+    text-align: center;
 }
-.dyn-best {
-    position: absolute; left: 81%; top: 28%; transform: translate(-50%, -50%);
-    font-size: clamp(16px, 4vw, 26px); font-weight: 900; color: #c23a6a;
-    pointer-events: none;
+.card-best {
+    position: absolute;
+    left: 83.8%;
+    top: 29.5%;
+    transform: translate(-50%, -50%);
+    text-align: center;
 }
 
 /* 三个数字卡片内的文字精确定位 */
@@ -146,13 +152,13 @@ body {
 /* 中间空白棋盘框 */
 #game-board {
     position: absolute;
-    left: 11.2%;
-    top: 37%;
-    width: 78.6%;
-    height: 51%;
+    left: 8.8%;
+    top: 36.2%;
+    width: 82.4%;
+    height: 54%;
     display: grid;
-    gap: clamp(2px, 0.45vw, 5px);
-    padding: clamp(4px, 1vw, 8px);
+    gap: clamp(2px, 0.5vw, 6px);
+    padding: clamp(4px, 1vw, 10px);
     box-sizing: border-box;
     border-radius: 12px;
 }
@@ -219,16 +225,40 @@ body {
 
 /* 内页右上三个入口热区：头像、关卡、设置 */
 .top-avatar-btn {
-    position: absolute; left: 58.5%; top: 12%; width: 11.5%; height: 7%;
-    border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60;
+    position: absolute;
+    left: 58.5%;
+    top: 12%;
+    width: 11.5%;
+    height: 7%;
+    border: 0;
+    background: transparent;
+    border-radius: 14px;
+    cursor: pointer;
+    z-index: 60;
 }
 #levels-btn {
-    position: absolute; left: 70.5%; top: 12%; width: 12.5%; height: 7%;
-    border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60;
+    position: absolute;
+    left: 70.5%;
+    top: 12%;
+    width: 12.5%;
+    height: 7%;
+    border: 0;
+    background: transparent;
+    border-radius: 14px;
+    cursor: pointer;
+    z-index: 60;
 }
 #game-settings-btn {
-    position: absolute; left: 84.5%; top: 12%; width: 11%; height: 7%;
-    border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60;
+    position: absolute;
+    left: 84.5%;
+    top: 12%;
+    width: 11%;
+    height: 7%;
+    border: 0;
+    background: transparent;
+    border-radius: 14px;
+    cursor: pointer;
+    z-index: 60;
 }
 
 /* 弹窗通用 */
