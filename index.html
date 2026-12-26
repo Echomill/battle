@@ -22,143 +22,81 @@ body {
 
 /* ================= 封面 ================= */
 #coverScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
+    position: fixed; inset: 0; z-index: 60;
     background: linear-gradient(180deg, #b9e6ff 0%, #ffe8c8 55%, #ffd1dc 100%);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
 }
 .cover-wrap {
     position: relative;
     width: min(100vw, calc(100vh * 0.5625));
     height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
 }
-.cover-img {
-    width: 100%; height: 100%;
-    object-fit: contain;
-    object-position: center;
-    user-select: none;
-    -webkit-user-drag: none;
-}
-.settings-btn {
-    position: absolute; top: 2.2%; left: 4%; z-index: 70;
-    width: 14%; aspect-ratio: 1/1; border-radius: 50%;
-    border: 0; background: transparent; cursor: pointer;
-}
-.settings-btn:active { transform: scale(.92); }
-.start-hotspot {
-    position: absolute; left: 50%; bottom: 15%;
-    transform: translateX(-50%);
-    width: 64%; height: 13%; border-radius: 999px;
-    background: transparent; border: 0; cursor: pointer; z-index: 68;
-}
-.start-hotspot:active { transform: translateX(-50%) scale(0.97); background: rgba(255,255,255,.15); }
-.cover-login-hint {
-    position: absolute; left: 50%; bottom: 4%;
-    transform: translateX(-50%);
-    width: 36%; height: 7%; border: 0;
-    background: transparent; cursor: pointer; border-radius: 999px; z-index: 65;
-}
-.trophy-hotspot, .gift-hotspot {
-    position: absolute; bottom: 2.5%; width: 16%; height: 13%;
-    border-radius: 16px; background: transparent; border: 0; cursor: pointer; z-index: 64;
-}
-.trophy-hotspot { left: 2%; }
-.gift-hotspot { right: 2%; }
+.cover-img { width: 100%; height: 100%; object-fit: contain; object-position: center; user-select: none; -webkit-user-drag: none; }
+.settings-btn { position: absolute; top: 2.2%; left: 4%; z-index: 70; width: 14%; aspect-ratio: 1/1; border-radius: 50%; border: 0; background: transparent; cursor: pointer; }
+.start-hotspot { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); width: 64%; height: 13%; border-radius: 999px; background: transparent; border: 0; cursor: pointer; z-index: 68; }
+.cover-login-hint { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); width: 36%; height: 7%; border: 0; background: transparent; cursor: pointer; border-radius: 999px; z-index: 65; }
+.trophy-hotspot, .gift-hotspot { position: absolute; bottom: 2.5%; width: 16%; height: 13%; border-radius: 16px; background: transparent; border: 0; cursor: pointer; z-index: 64; }
+.trophy-hotspot { left: 2%; } .gift-hotspot { right: 2%; }
 
 /* 登录浮层 */
-#loginScreen {
-    position: fixed; inset: 0; z-index: 75;
-    background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center; padding: 20px;
-}
-.login-card {
-    background: #fff; border-radius: 28px; padding: 28px 24px;
-    width: 100%; max-width: 360px;
-    box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center;
-}
+#loginScreen { position: fixed; inset: 0; z-index: 75; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.login-card { background: #fff; border-radius: 28px; padding: 28px 24px; width: 100%; max-width: 360px; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; }
 
-/* ================= 游戏内页：整张 game_bg.jpg 做背景 ================= */
+/* ================= 游戏内页（整张 game_bg.jpg） ================= */
 #appScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: url('game_bg.jpg') center / 100% 100% no-repeat;
+    position: fixed; inset: 0; z-index: 40;
+    background: #bfe8ff url('game_bg.jpg') center / 100% 100% no-repeat;
     overflow: hidden;
 }
 .game-wrap {
     position: relative;
-    width: min(100vw, calc(100vh * 0.618)); /* 按你的竖图比例 */
+    width: min(100vw, calc(100vh * 0.618));
     height: 100vh;
     margin: 0 auto;
 }
 
-/* 图里空白区域：动态数字 */
+/* 顶部关卡：放回左上标题旁边 */
 .dyn-level {
     position: absolute;
-    left: 50%;
-    top: 6%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(14px, 3.6vw, 22px);
+    left: 44%;
+    top: 12.5%;
+    transform: translateY(-50%);
+    font-size: clamp(14px, 3vw, 22px);
     font-weight: 900;
     color: #fff;
-    text-shadow: 0 2px 0 #4a5fd0;
+    text-shadow: 0 2px 0 #5a6be0;
     pointer-events: none;
+    white-space: nowrap;
 }
+
+/* 目标进度数字：放到进度条右侧空白处 */
 .dyn-target {
     position: absolute;
-    right: 14%;
-    top: 22%;
+    right: 14.5%;
+    top: 23.8%;
     transform: translateY(-50%);
-    font-size: clamp(11px, 2.6vw, 16px);
+    font-size: clamp(11px, 2.4vw, 15px);
     font-weight: 800;
-    color: #3f4a6b;
+    color: #4b5878;
     pointer-events: none;
 }
-    .card-score {
-    position: absolute;
-    left: 16.2%;
-    top: 29.5%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-}
-.card-moves {
-    position: absolute;
-    left: 50%;
-    top: 29.5%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-}
-.card-best {
-    position: absolute;
-    left: 83.8%;
-    top: 29.5%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-}
 
-/* 三个数字卡片内的文字精确定位 */
-.card-score  { position: absolute; left: 22.7%; top: 29.5%; transform: translate(-50%, -50%); text-align:center; }
-.card-moves  { position: absolute; left: 50%;   top: 29.5%; transform: translate(-50%, -50%); text-align:center; }
-.card-best   { position: absolute; left: 77.3%; top: 29.5%; transform: translate(-50%, -50%); text-align:center; }
+/* 三个卡片数字：分别对准左、中、右三个白色卡片 */
+.card-score { position: absolute; left: 19.5%; top: 33.8%; transform: translate(-50%, -50%); text-align: center; width: 22%; }
+.card-moves { position: absolute; left: 48.8%; top: 33.8%; transform: translate(-50%, -50%); text-align: center; width: 22%; }
+.card-best  { position: absolute; left: 78.2%; top: 33.8%; transform: translate(-50%, -50%); text-align: center; width: 22%; }
 
-/* 中间空白棋盘框 */
+/* 中间棋盘：铺满图中的空白大框 */
 #game-board {
     position: absolute;
-    left: 8.8%;
-    top: 36.2%;
-    width: 82.4%;
-    height: 54%;
+    left: 11.8%;
+    top: 37.8%;
+    width: 76.4%;
+    height: 50.2%;
     display: grid;
-    gap: clamp(2px, 0.5vw, 6px);
-    padding: clamp(4px, 1vw, 10px);
+    gap: clamp(2px, 0.45vw, 5px);
+    padding: clamp(3px, 0.8vw, 7px);
     box-sizing: border-box;
     border-radius: 12px;
 }
@@ -206,76 +144,36 @@ body {
     z-index:20;
 }
 
-/* 内页底部 3 个按钮热区（对应图里的位置） */
+/* 底部三个按钮热区 */
 .game-nav-btn {
     position: absolute;
-    bottom: 3.2%;
+    bottom: 2.8%;
     width: 26.5%;
-    height: 6.8%;
+    height: 6.5%;
     border-radius: 999px;
     border: 0;
     background: transparent;
     cursor: pointer;
     z-index: 60;
 }
-.game-nav-btn:active { transform: scale(.96); background: rgba(255,255,255,.12); }
 #hint-btn   { left: 4%; }
 #theme-btn  { left: 37%; }
 #restart-btn{ left: 70%; }
 
-/* 内页右上三个入口热区：头像、关卡、设置 */
-.top-avatar-btn {
-    position: absolute;
-    left: 58.5%;
-    top: 12%;
-    width: 11.5%;
-    height: 7%;
-    border: 0;
-    background: transparent;
-    border-radius: 14px;
-    cursor: pointer;
-    z-index: 60;
-}
-#levels-btn {
-    position: absolute;
-    left: 70.5%;
-    top: 12%;
-    width: 12.5%;
-    height: 7%;
-    border: 0;
-    background: transparent;
-    border-radius: 14px;
-    cursor: pointer;
-    z-index: 60;
-}
-#game-settings-btn {
-    position: absolute;
-    left: 84.5%;
-    top: 12%;
-    width: 11%;
-    height: 7%;
-    border: 0;
-    background: transparent;
-    border-radius: 14px;
-    cursor: pointer;
-    z-index: 60;
-}
+/* 右上角三个热区 */
+.top-avatar-btn { position: absolute; left: 58.5%; top: 12%; width: 11.5%; height: 6.8%; border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60; }
+#levels-btn { position: absolute; left: 70.5%; top: 12%; width: 12.5%; height: 6.8%; border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60; }
+#game-settings-btn { position: absolute; left: 84.5%; top: 12%; width: 11%; height: 6.8%; border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60; }
 
-/* 弹窗通用 */
+/* 弹窗按钮 */
 .game-btn { transition: all .15s ease; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
 .level-btn { transition: transform .12s ease; }
 .level-btn:active { transform: scale(.92); }
-.avatar-dot {
-    width: 26px; height: 26px; border-radius: 50%;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700;
-}
 </style>
 </head>
 <body>
 
-    <!-- 全局提示 -->
     <div id="global-toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-black/75 text-white px-4 py-2 rounded-full text-sm font-bold z-[99] hidden"></div>
 
     <!-- ================= 封面页 ================= -->
@@ -340,16 +238,12 @@ body {
         </div>
     </div>
 
-    <!-- ================= 游戏主页面（整张 game_bg.jpg 做底图） ================= -->
+    <!-- ================= 游戏主页面 ================= -->
     <div id="appScreen" class="hidden">
         <div class="game-wrap">
-            <!-- 动态数字覆盖在图的空白框里 -->
             <div class="dyn-level" id="level-badge">第 1 关</div>
-
-            <!-- 进度文本 -->
             <div class="dyn-target" id="target-text">0 / 300</div>
 
-            <!-- 三张卡片里的数字 -->
             <div class="card-score">
                 <div id="score-display" style="font-size:clamp(18px,4vw,28px);font-weight:900;color:#4a2a00;">0</div>
             </div>
@@ -360,10 +254,8 @@ body {
                 <div id="best-display" style="font-size:clamp(18px,4vw,28px);font-weight:900;color:#c23a6a;">第1关</div>
             </div>
 
-            <!-- 中间棋盘 -->
             <div id="game-board"></div>
 
-            <!-- 图里已有的按钮热区 -->
             <button class="game-nav-btn" id="hint-btn" aria-label="提示一下"></button>
             <button class="game-nav-btn" id="theme-btn" aria-label="切换图案"></button>
             <button class="game-nav-btn" id="restart-btn" aria-label="重新开始"></button>
@@ -427,7 +319,6 @@ body {
 <script>
 const ROWS = 8;
 const COLS = 8;
-
 const LEVELS = [
     { level: 1, target: 300, moves: 15, colors: 4 },
     { level: 2, target: 500, moves: 16, colors: 4 },
@@ -442,27 +333,8 @@ const LEVELS = [
     { level: 11, target: 3500, moves: 28, colors: 5 },
     { level: 12, target: 4200, moves: 30, colors: 5 },
 ];
-
-const IMAGE_THEME = [
-    'tile_mouse.jpg',
-    'tile_tiger.jpg',
-    'tile_rabbit.jpg',
-    'tile_dog.jpg',
-    'tile_pig.jpg',
-    'tile_dragon.jpg',
-    'tile_rooster.jpg',
-    'tile_ox.jpg',
-    'tile_snake.jpg',
-    'tile_horse.jpg',
-    'tile_goat.jpg',
-    'tile_monkey.jpg'
-];
-
-const THEMES = [
-    IMAGE_THEME,
-    ['🍓', '💧', '🍏', '🍊', '🍇'],
-    ['❤️', '💎', '🍀', '⭐', '🔮'],
-];
+const IMAGE_THEME = ['tile_mouse.jpg','tile_tiger.jpg','tile_rabbit.jpg','tile_dog.jpg','tile_pig.jpg','tile_dragon.jpg','tile_rooster.jpg','tile_ox.jpg','tile_snake.jpg','tile_horse.jpg','tile_goat.jpg','tile_monkey.jpg'];
+const THEMES = [IMAGE_THEME, ['🍓','💧','🍏','🍊','🍇'], ['❤️','💎','🍀','⭐','🔮']];
 
 let currentThemeIdx = 0;
 let currentLevelIdx = 0;
@@ -485,12 +357,10 @@ let hasLoggedInOnce = false;
 
 function showGlobalToast(msg) {
     const el = document.getElementById('global-toast');
-    el.textContent = msg;
-    el.classList.remove('hidden');
+    el.textContent = msg; el.classList.remove('hidden');
     clearTimeout(el._timer);
     el._timer = setTimeout(() => el.classList.add('hidden'), 2000);
 }
-
 function showToast(msg, isErr = false) {
     const el = document.getElementById('login-error');
     if (!el) return;
@@ -509,49 +379,30 @@ async function signUp() {
     if (error) return showToast(error.message, true);
     showToast('注册成功，请登录或查收邮箱确认');
 }
-
 async function signIn() {
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
     if (!email || !password) return showToast('请输入邮箱和密码', true);
     const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) return showToast(error.message, true);
-    closeLogin();
-    showGamePage();
+    closeLogin(); showGamePage();
     unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-    updateUserUI();
-    startLevel(currentLevelIdx);
+    updateUserUI(); startLevel(currentLevelIdx);
 }
-
 async function signOut() {
     await db.auth.signOut();
-    currentUser = null;
-    hasLoggedInOnce = false;
-    updateUserUI();
-    showLoginPage();
-    openLogin();
+    currentUser = null; hasLoggedInOnce = false;
+    updateUserUI(); showLoginPage(); openLogin();
 }
-
-function showGamePage() {
-    document.getElementById('coverScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.remove('hidden');
-}
-function showLoginPage() {
-    document.getElementById('coverScreen').classList.remove('hidden');
-    document.getElementById('appScreen').classList.add('hidden');
-}
-
+function showGamePage() { document.getElementById('coverScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden'); }
+function showLoginPage() { document.getElementById('coverScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); }
 function startGameFromCover() {
     if (currentUser || hasLoggedInOnce) {
         showGamePage();
         unlockedLevel = parseInt(localStorage.getItem('clickMatchUnlockedLevel') || '1', 10);
-        updateUserUI();
-        startLevel(currentLevelIdx);
-    } else {
-        openLogin();
-    }
+        updateUserUI(); startLevel(currentLevelIdx);
+    } else openLogin();
 }
-
 function openLogin() { document.getElementById('loginScreen').classList.remove('hidden'); }
 function closeLogin() { document.getElementById('loginScreen').classList.add('hidden'); }
 
@@ -560,25 +411,16 @@ db.auth.onAuthStateChange(async (_event, session) => {
         const user = session.user;
         currentUser = { id: user.id, username: user.email, unlocked: 1, bestScore: 0, currentLevel: 0 };
         hasLoggedInOnce = true;
-        await loadProgress();
-        applyUserToGame();
-        updateUserUI();
-        closeLogin();
-        if (!document.getElementById('appScreen').classList.contains('hidden')) {
-            startLevel(currentLevelIdx);
-        }
-    } else {
-        currentUser = null;
-        hasLoggedInOnce = false;
-        updateUserUI();
-    }
+        await loadProgress(); applyUserToGame(); updateUserUI(); closeLogin();
+        if (!document.getElementById('appScreen').classList.contains('hidden')) startLevel(currentLevelIdx);
+    } else { currentUser = null; hasLoggedInOnce = false; updateUserUI(); }
 });
 
 async function loadProgress() {
     if (!currentUser) return;
     try {
         const { data, error } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
-        if (error) { console.warn(error); return; }
+        if (error) return;
         if (data) {
             currentUser.unlocked = data.unlocked || 1;
             currentUser.bestScore = data.best_score || 0;
@@ -586,9 +428,8 @@ async function loadProgress() {
         } else {
             await db.from('profiles').insert({ id: currentUser.id, unlocked: 1, best_score: 0, current_level: 0 });
         }
-    } catch (e) { console.warn(e); }
+    } catch (e) {}
 }
-
 let progressTimer = null;
 function syncProgressToUser(immediate = false) {
     if (!currentUser) return;
@@ -599,29 +440,23 @@ function syncProgressToUser(immediate = false) {
     const send = async () => {
         try {
             await db.from('profiles').upsert({
-                id: currentUser.id,
-                unlocked: currentUser.unlocked,
-                best_score: currentUser.bestScore,
-                current_level: currentUser.currentLevel,
+                id: currentUser.id, unlocked: currentUser.unlocked,
+                best_score: currentUser.bestScore, current_level: currentUser.currentLevel,
                 updated_at: new Date().toISOString()
             });
-        } catch (e) { console.warn(e); }
+        } catch (e) {}
     };
-    if (immediate) send();
-    else progressTimer = setTimeout(send, 800);
+    if (immediate) send(); else progressTimer = setTimeout(send, 800);
 }
-
 function applyUserToGame() {
     if (!currentUser) return;
     unlockedLevel = currentUser.unlocked || 1;
     currentLevelIdx = Math.min(currentUser.currentLevel || 0, LEVELS.length - 1);
 }
-
 function updateUserUI() {
-    const userChip = document.getElementById('user-chip');
     const userName = document.getElementById('user-name');
     const userAvatar = document.getElementById('user-avatar');
-    if (currentUser) {
+    if (currentUser && userName && userAvatar) {
         userName.textContent = currentUser.username;
         userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
     }
@@ -633,27 +468,19 @@ const loggedInProgress = document.getElementById('logged-in-progress');
 const logoutBtn = document.getElementById('logout-btn');
 const closeLoginBtn = document.getElementById('close-login-btn');
 const userChip = document.getElementById('user-chip');
-
 function openLoginModal() {
     if (currentUser) {
         loggedInName.textContent = currentUser.username;
         loggedInProgress.textContent = `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
     }
-    loginOverlay.classList.remove('hidden');
-    loginOverlay.classList.add('flex');
+    loginOverlay.classList.remove('hidden'); loginOverlay.classList.add('flex');
 }
-function closeLoginModal() {
-    loginOverlay.classList.add('hidden');
-    loginOverlay.classList.remove('flex');
-}
-
+function closeLoginModal() { loginOverlay.classList.add('hidden'); loginOverlay.classList.remove('flex'); }
 userChip.addEventListener('click', openLoginModal);
 closeLoginBtn.addEventListener('click', closeLoginModal);
 logoutBtn.addEventListener('click', signOut);
-
 document.getElementById('start-game-btn').addEventListener('click', startGameFromCover);
 document.getElementById('open-login-link').addEventListener('click', openLogin);
-
 document.getElementById('trophy-btn').addEventListener('click', () => showGlobalToast('🏆 奖杯功能待开发'));
 document.getElementById('gift-btn').addEventListener('click', () => showGlobalToast('🎁 礼物功能待开发'));
 
@@ -663,8 +490,7 @@ function openSettings() {
     document.getElementById('volume-label').textContent = volumeLevel + '%';
     document.getElementById('instrument-select').value = instrumentType;
     const modal = document.getElementById('settingsModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    modal.classList.remove('hidden'); modal.classList.add('flex');
 }
 function closeSettings() {
     soundEnabled = document.getElementById('sound-toggle').checked;
@@ -675,17 +501,13 @@ function closeSettings() {
     localStorage.setItem('clickMatchInstrument', instrumentType);
     initAudio(true);
     const modal = document.getElementById('settingsModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    modal.classList.add('hidden'); modal.classList.remove('flex');
 }
-
 document.getElementById('cover-settings-btn').addEventListener('click', openSettings);
 document.getElementById('game-settings-btn').addEventListener('click', openSettings);
 document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
 document.getElementById('close-settings-btn2').addEventListener('click', closeSettings);
-document.getElementById('volume-slider').addEventListener('input', (e) => {
-    document.getElementById('volume-label').textContent = e.target.value + '%';
-});
+document.getElementById('volume-slider').addEventListener('input', (e) => { document.getElementById('volume-label').textContent = e.target.value + '%'; });
 
 const boardEl = document.getElementById('game-board');
 const levelBadgeEl = document.getElementById('level-badge');
@@ -711,12 +533,9 @@ const modalRestartBtn = document.getElementById('modal-restart-btn');
 const modalNextBtn = document.getElementById('modal-next-btn');
 
 function loadSettings() {
-    const s = localStorage.getItem('clickMatchSound');
-    if (s !== null) soundEnabled = s === '1';
-    const v = localStorage.getItem('clickMatchVolume');
-    if (v !== null) volumeLevel = parseInt(v, 10);
-    const ins = localStorage.getItem('clickMatchInstrument');
-    if (ins) instrumentType = ins;
+    const s = localStorage.getItem('clickMatchSound'); if (s !== null) soundEnabled = s === '1';
+    const v = localStorage.getItem('clickMatchVolume'); if (v !== null) volumeLevel = parseInt(v, 10);
+    const ins = localStorage.getItem('clickMatchInstrument'); if (ins) instrumentType = ins;
 }
 loadSettings();
 
@@ -724,54 +543,36 @@ function initAudio(force = false) {
     if (synth && !force) return;
     if (typeof Tone === 'undefined') return;
     try {
-        let oscType = 'triangle';
-        let partials = [1, 0.35, 0.12];
+        let oscType = 'triangle'; let partials = [1, 0.35, 0.12];
         if (instrumentType === 'bell') { oscType = 'sine'; partials = [1, 0.2]; }
         if (instrumentType === 'soft') { oscType = 'sine'; partials = [1]; }
         if (synth) { try { synth.dispose(); } catch (e) {} }
         synth = new Tone.PolySynth(Tone.Synth, {
             oscillator: { type: oscType, partials },
-            envelope: {
-                attack: instrumentType === 'bell' ? 0.001 : 0.005,
-                decay: instrumentType === 'piano' ? 0.35 : 0.2,
-                sustain: instrumentType === 'soft' ? 0.2 : 0.08,
-                release: instrumentType === 'piano' ? 0.9 : 0.4
-            }
+            envelope: { attack: instrumentType === 'bell' ? 0.001 : 0.005, decay: instrumentType === 'piano' ? 0.35 : 0.2, sustain: instrumentType === 'soft' ? 0.2 : 0.08, release: instrumentType === 'piano' ? 0.9 : 0.4 }
         }).toDestination();
         synth.volume.value = -24 + (volumeLevel / 100) * 24;
-    } catch (e) { console.warn('音频初始化失败', e); }
+    } catch (e) {}
 }
-
 function playPopSound(count) {
     if (!soundEnabled || !synth) return;
     try {
         if (Tone.context.state !== 'running') Tone.context.resume();
-        const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+        const notes = ['C5','D5','E5','G5','A5','C6'];
         const idx = Math.min(count - 2, notes.length - 1);
         synth.triggerAttackRelease(notes[Math.max(0, idx)], '8n');
-        if (count >= 5) {
-            setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 60);
-            setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 120);
-        }
+        if (count >= 5) { setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 60); setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 120); }
     } catch (e) {}
 }
-
 function playWinSound() {
     if (!soundEnabled || !synth) return;
-    try {
-        ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
-            setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 120);
-        });
-    } catch (e) {}
+    try { ['C5','E5','G5','C6'].forEach((n, i) => setTimeout(() => synth.triggerAttackRelease(n, '8n'), i * 120)); } catch (e) {}
 }
 
 function startLevel(idx) {
     currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
     const cfg = LEVELS[currentLevelIdx];
-    board = [];
-    score = 0;
-    movesLeft = cfg.moves;
-    isAnimating = false;
+    board = []; score = 0; movesLeft = cfg.moves; isAnimating = false;
     for (let r = 0; r < ROWS; r++) {
         const row = [];
         for (let c = 0; c < COLS; c++) row.push(Math.floor(Math.random() * cfg.colors));
@@ -779,10 +580,7 @@ function startLevel(idx) {
     }
     boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
     boardEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
-    closeModal();
-    closeLevelsModal();
-    updateStats();
-    renderBoard();
+    closeModal(); closeLevelsModal(); updateStats(); renderBoard();
 }
 
 function renderBoard(animateDrop = false) {
@@ -792,11 +590,9 @@ function renderBoard(animateDrop = false) {
         for (let c = 0; c < COLS; c++) {
             const val = board[r][c];
             const tile = document.createElement('div');
-            tile.dataset.r = r;
-            tile.dataset.c = c;
-            if (val === -1) {
-                tile.className = 'tile tile-empty';
-            } else {
+            tile.dataset.r = r; tile.dataset.c = c;
+            if (val === -1) tile.className = 'tile tile-empty';
+            else {
                 const item = icons[val];
                 if (typeof item === 'string' && item.endsWith('.jpg')) {
                     tile.className = `tile tile-img ${animateDrop ? 'drop-in' : ''}`;
@@ -820,26 +616,20 @@ function findConnectedGroup(startR, startC) {
     const target = board[startR][startC];
     if (target === -1) return [];
     const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
-    const queue = [[startR, startC]];
-    const group = [];
+    const queue = [[startR, startC]]; const group = [];
     visited[startR][startC] = true;
     const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
     while (queue.length > 0) {
-        const [r, c] = queue.shift();
-        group.push([r, c]);
+        const [r, c] = queue.shift(); group.push([r, c]);
         for (const [dr, dc] of dirs) {
             const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
-                if (!visited[nr][nc] && board[nr][nc] === target) {
-                    visited[nr][nc] = true;
-                    queue.push([nr, nc]);
-                }
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc] && board[nr][nc] === target) {
+                visited[nr][nc] = true; queue.push([nr, nc]);
             }
         }
     }
     return group;
 }
-
 function highlightGroup(r, c) {
     clearHighlights();
     const group = findConnectedGroup(r, c);
@@ -861,8 +651,7 @@ function handleTileClick(r, c) {
         if (el) { el.style.transform = 'scale(0.85)'; setTimeout(() => { el.style.transform = ''; }, 120); }
         return;
     }
-    isAnimating = true;
-    clearHighlights();
+    isAnimating = true; clearHighlights();
     movesLeft = Math.max(0, movesLeft - 1);
     playPopSound(group.length);
     const gainedScore = group.length * group.length * 5;
@@ -875,27 +664,20 @@ function handleTileClick(r, c) {
         board[gr][gc] = -1;
     });
     setTimeout(() => {
-        applyGravityAndRefill();
-        updateStats();
-        renderBoard(true);
-        isAnimating = false;
-        checkGameStatus();
-        syncProgressToUser();
+        applyGravityAndRefill(); updateStats(); renderBoard(true);
+        isAnimating = false; checkGameStatus(); syncProgressToUser();
     }, 220);
 }
 
 function showScoreFloat(targetEl, text) {
     const floatEl = document.createElement('div');
-    floatEl.className = 'score-float';
-    floatEl.textContent = text;
-    const rect = targetEl.getBoundingClientRect();
-    const boardRect = boardEl.getBoundingClientRect();
+    floatEl.className = 'score-float'; floatEl.textContent = text;
+    const rect = targetEl.getBoundingClientRect(); const boardRect = boardEl.getBoundingClientRect();
     floatEl.style.left = `${rect.left - boardRect.left + rect.width / 2}px`;
     floatEl.style.top = `${rect.top - boardRect.top}px`;
     boardEl.appendChild(floatEl);
     setTimeout(() => floatEl.remove(), 750);
 }
-
 function applyGravityAndRefill() {
     const cfg = LEVELS[currentLevelIdx];
     for (let c = 0; c < COLS; c++) {
@@ -910,7 +692,6 @@ function applyGravityAndRefill() {
         for (let r = writeRow; r >= 0; r--) board[r][c] = Math.floor(Math.random() * cfg.colors);
     }
 }
-
 function updateStats() {
     const cfg = LEVELS[currentLevelIdx];
     levelBadgeEl.textContent = `第 ${cfg.level} 关`;
@@ -919,28 +700,17 @@ function updateStats() {
     bestEl.textContent = `第${unlockedLevel}关`;
     targetTextEl.textContent = `${score} / ${cfg.target}`;
 }
-
 function findAnyValidMove() {
-    for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-            if (board[r][c] !== -1) {
-                const group = findConnectedGroup(r, c);
-                if (group.length >= 2) return group;
-            }
-        }
-    }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+        if (board[r][c] !== -1) { const g = findConnectedGroup(r, c); if (g.length >= 2) return g; }
     return null;
 }
-
 function checkGameStatus() {
     const cfg = LEVELS[currentLevelIdx];
     if (score >= cfg.target) {
-        const bonus = movesLeft * 20;
-        score += bonus;
-        updateStats();
+        const bonus = movesLeft * 20; score += bonus; updateStats();
         if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
-            unlockedLevel = cfg.level + 1;
-            localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
+            unlockedLevel = cfg.level + 1; localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
         }
         syncProgressToUser(true);
         modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
@@ -949,22 +719,14 @@ function checkGameStatus() {
         modalBonus.textContent = `+${bonus} 剩余步数奖励！`;
         modalBonus.classList.toggle('hidden', bonus <= 0);
         modalScore.textContent = score;
-        if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('hidden');
-        else modalNextBtn.classList.add('hidden');
-        playWinSound();
-        openModal();
-        return;
+        if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('hidden'); else modalNextBtn.classList.add('hidden');
+        playWinSound(); openModal(); return;
     }
     if (movesLeft <= 0) {
-        modalEmoji.textContent = '😢';
-        modalTitle.textContent = '步数用完啦';
+        modalEmoji.textContent = '😢'; modalTitle.textContent = '步数用完啦';
         modalDesc.textContent = `距离目标还差 ${cfg.target - score} 分，再试一次吧！`;
-        modalBonus.classList.add('hidden');
-        modalScore.textContent = score;
-        modalNextBtn.classList.add('hidden');
-        syncProgressToUser(true);
-        openModal();
-        return;
+        modalBonus.classList.add('hidden'); modalScore.textContent = score; modalNextBtn.classList.add('hidden');
+        syncProgressToUser(true); openModal(); return;
     }
     if (!findAnyValidMove()) {
         for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) board[r][c] = Math.floor(Math.random() * cfg.colors);
@@ -988,47 +750,30 @@ function openLevelsModal() {
         if (isUnlocked) btn.addEventListener('click', () => { startLevel(idx); closeLevelsModal(); });
         levelsGrid.appendChild(btn);
     });
-    levelsOverlay.classList.remove('hidden');
-    levelsOverlay.classList.add('flex');
+    levelsOverlay.classList.remove('hidden'); levelsOverlay.classList.add('flex');
 }
-function closeLevelsModal() {
-    levelsOverlay.classList.add('hidden');
-    levelsOverlay.classList.remove('flex');
-}
+function closeLevelsModal() { levelsOverlay.classList.add('hidden'); levelsOverlay.classList.remove('flex'); }
 
 function openModal() {
-    modalOverlay.classList.remove('hidden');
-    modalOverlay.classList.add('flex');
-    setTimeout(() => {
-        modalContent.classList.remove('scale-95', 'opacity-0');
-        modalContent.classList.add('scale-100', 'opacity-100');
-    }, 20);
+    modalOverlay.classList.remove('hidden'); modalOverlay.classList.add('flex');
+    setTimeout(() => { modalContent.classList.remove('scale-95', 'opacity-0'); modalContent.classList.add('scale-100', 'opacity-100'); }, 20);
 }
 function closeModal() {
-    modalContent.classList.remove('scale-100', 'opacity-100');
-    modalContent.classList.add('scale-95', 'opacity-0');
-    setTimeout(() => {
-        modalOverlay.classList.add('hidden');
-        modalOverlay.classList.remove('flex');
-    }, 150);
+    modalContent.classList.remove('scale-100', 'opacity-100'); modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => { modalOverlay.classList.add('hidden'); modalOverlay.classList.remove('flex'); }, 150);
 }
 
 levelsBtn.addEventListener('click', openLevelsModal);
 closeLevelsBtn.addEventListener('click', closeLevelsModal);
-
 hintBtn.addEventListener('click', () => {
-    if (isAnimating) return;
-    clearHighlights();
+    if (isAnimating) return; clearHighlights();
     const group = findAnyValidMove();
     if (group) group.forEach(([r, c]) => {
         const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
         if (el) el.classList.add('hint-active');
     });
 });
-themeBtn.addEventListener('click', () => {
-    currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
-    renderBoard(false);
-});
+themeBtn.addEventListener('click', () => { currentThemeIdx = (currentThemeIdx + 1) % THEMES.length; renderBoard(false); });
 restartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
 modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
 modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
