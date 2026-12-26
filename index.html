@@ -14,13 +14,13 @@ body {
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
-    background: linear-gradient(180deg, #b9e6ff 0%, #ffe8c8 50%, #ffd1dc 100%);
+    background: #bfe8ff;
     min-height: 100vh;
     overflow-x: hidden;
 }
 .hidden { display: none !important; }
 
-/* ================= 封面整图 ================= */
+/* ================= 封面 ================= */
 #coverScreen {
     position: fixed;
     inset: 0;
@@ -40,200 +40,202 @@ body {
     justify-content: center;
 }
 .cover-img {
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     object-fit: contain;
     object-position: center;
     user-select: none;
     -webkit-user-drag: none;
 }
 .settings-btn {
-    position: absolute;
-    top: 2.2%;
-    left: 4%;
-    z-index: 70;
-    width: 14%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
+    position: absolute; top: 2.2%; left: 4%; z-index: 70;
+    width: 14%; aspect-ratio: 1/1; border-radius: 50%;
+    border: 0; background: transparent; cursor: pointer;
 }
 .settings-btn:active { transform: scale(.92); }
 .start-hotspot {
-    position: absolute;
-    left: 50%;
-    bottom: 15%;
+    position: absolute; left: 50%; bottom: 15%;
     transform: translateX(-50%);
-    width: 64%;
-    height: 13%;
-    border-radius: 999px;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    z-index: 68;
+    width: 64%; height: 13%; border-radius: 999px;
+    background: transparent; border: 0; cursor: pointer; z-index: 68;
 }
-.start-hotspot:active {
-    transform: translateX(-50%) scale(0.97);
-    background: rgba(255,255,255,.15);
-}
+.start-hotspot:active { transform: translateX(-50%) scale(0.97); background: rgba(255,255,255,.15); }
 .cover-login-hint {
-    position: absolute;
-    left: 50%;
-    bottom: 4%;
+    position: absolute; left: 50%; bottom: 4%;
     transform: translateX(-50%);
-    z-index: 65;
-    width: 36%;
-    height: 7%;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    border-radius: 999px;
+    width: 36%; height: 7%; border: 0;
+    background: transparent; cursor: pointer; border-radius: 999px; z-index: 65;
 }
-.cover-login-hint:active { transform: translateX(-50%) scale(0.96); }
 .trophy-hotspot, .gift-hotspot {
-    position: absolute;
-    bottom: 2.5%;
-    width: 16%;
-    height: 13%;
-    border-radius: 16px;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    z-index: 64;
+    position: absolute; bottom: 2.5%; width: 16%; height: 13%;
+    border-radius: 16px; background: transparent; border: 0; cursor: pointer; z-index: 64;
 }
 .trophy-hotspot { left: 2%; }
 .gift-hotspot { right: 2%; }
 
 /* 登录浮层 */
 #loginScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 75;
+    position: fixed; inset: 0; z-index: 75;
     background: rgba(15, 23, 42, 0.55);
     backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .login-card {
-    background: #fff;
-    border-radius: 28px;
-    padding: 28px 24px;
-    width: 100%;
-    max-width: 360px;
-    box-shadow: 0 20px 50px rgba(0,0,0,.3);
-    text-align: center;
+    background: #fff; border-radius: 28px; padding: 28px 24px;
+    width: 100%; max-width: 360px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center;
 }
 
-/* 游戏棋盘 */
-#game-board {
-    display: grid;
-    gap: clamp(4px, 1vw, 10px);
-    padding: clamp(6px, 1.5vw, 14px);
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(12px);
-    border-radius: clamp(16px, 2vw, 26px);
-    box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.8);
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    width: 100%;
-    max-width: min(92vw, 92vh, 640px);
-    aspect-ratio: 1 / 1;
+/* ================= 游戏内页：整张 game_bg.jpg 做背景 ================= */
+#appScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: url('game_bg.jpg') center / 100% 100% no-repeat;
+    overflow: hidden;
+}
+.game-wrap {
     position: relative;
+    width: min(100vw, calc(100vh * 0.618)); /* 按你的竖图比例 */
+    height: 100vh;
+    margin: 0 auto;
+}
+
+/* 图里空白区域：动态数字 */
+.dyn-level {
+    position: absolute;
+    left: 39%;
+    top: 5.4%;
+    transform: translateY(-50%);
+    font-size: clamp(14px, 3.6vw, 22px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 0 #4a5fd0;
+    pointer-events: none;
+}
+.dyn-target {
+    position: absolute;
+    right: 13%;
+    top: 22.6%;
+    transform: translateY(-50%);
+    font-size: clamp(11px, 2.6vw, 16px);
+    font-weight: 800;
+    color: #3f4a6b;
+    pointer-events: none;
+}
+.dyn-score {
+    position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%);
+    font-size: clamp(16px, 4vw, 26px); font-weight: 900; color: #4a2a00;
+    pointer-events: none;
+}
+.dyn-moves {
+    position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%);
+    font-size: clamp(16px, 4vw, 26px); font-weight: 900; color: #b35400;
+    pointer-events: none;
+}
+.dyn-best {
+    position: absolute; left: 81%; top: 28%; transform: translate(-50%, -50%);
+    font-size: clamp(16px, 4vw, 26px); font-weight: 900; color: #c23a6a;
+    pointer-events: none;
+}
+
+/* 三个数字卡片内的文字精确定位 */
+.card-score  { position: absolute; left: 22.7%; top: 29.5%; transform: translate(-50%, -50%); text-align:center; }
+.card-moves  { position: absolute; left: 50%;   top: 29.5%; transform: translate(-50%, -50%); text-align:center; }
+.card-best   { position: absolute; left: 77.3%; top: 29.5%; transform: translate(-50%, -50%); text-align:center; }
+
+/* 中间空白棋盘框 */
+#game-board {
+    position: absolute;
+    left: 11.2%;
+    top: 37%;
+    width: 78.6%;
+    height: 51%;
+    display: grid;
+    gap: clamp(2px, 0.45vw, 5px);
+    padding: clamp(4px, 1vw, 8px);
+    box-sizing: border-box;
+    border-radius: 12px;
 }
 .tile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: clamp(10px, 1.5vw, 18px);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: clamp(8px, 1.2vw, 14px);
     cursor: pointer;
-    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.2s ease, filter 0.15s ease;
+    transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow .15s ease, opacity .2s ease;
     position: relative;
-    font-size: clamp(1.4rem, 3.2vw, 3rem);
-    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    font-size: clamp(1rem, 2.6vw, 2rem);
+    overflow: hidden;
 }
 .tile-img {
     background: #fff9e6;
-    border: 0;
-    padding: 0;
-    overflow: hidden;
-    box-shadow: 0 3px 0 #b37a1e, 0 4px 8px rgba(0,0,0,0.15);
+    border: 0; padding: 0; overflow: hidden;
+    box-shadow: 0 2px 0 #b37a1e, 0 3px 6px rgba(0,0,0,.18);
 }
 .tile-img .tile-face {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    transform: scale(1.32);
-    transform-origin: center;
-    border-radius: inherit;
-    display: block;
-    pointer-events: none;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    transform: scale(1.28); transform-origin: center;
+    border-radius: inherit; display: block; pointer-events: none;
 }
 .tile:active { transform: scale(0.92); }
 .tile.highlight {
-    transform: scale(1.06);
-    z-index: 10;
-    filter: brightness(1.08);
-    box-shadow: 0 0 0 3px #ffffff, 0 6px 12px rgba(0, 0, 0, 0.15);
+    transform: scale(1.06); z-index: 10; filter: brightness(1.08);
+    box-shadow: 0 0 0 3px #fff, 0 6px 12px rgba(0,0,0,.18);
 }
-.tile-0 { background: linear-gradient(145deg, #ff758c, #ff7eb3); }
-.tile-1 { background: linear-gradient(145deg, #4facfe, #00f2fe); }
-.tile-2 { background: linear-gradient(145deg, #43e97b, #38f9d7); }
-.tile-3 { background: linear-gradient(145deg, #f6d365, #fda085); }
-.tile-4 { background: linear-gradient(145deg, #a18cd1, #fbc2eb); }
-.tile-empty {
-    background: rgba(255, 255, 255, 0.2);
-    box-shadow: none;
-    border: 1px dashed rgba(0, 0, 0, 0.05);
-    cursor: default;
-    pointer-events: none;
-}
-@keyframes popOut {
-    0% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.25); opacity: 0.8; }
-    100% { transform: scale(0); opacity: 0; }
-}
-.pop-out { animation: popOut 0.22s ease-out forwards; pointer-events: none; }
-@keyframes dropIn {
-    0% { transform: translateY(-20px); opacity: 0.7; }
-    100% { transform: translateY(0); opacity: 1; }
-}
-.drop-in { animation: dropIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-@keyframes floatUp {
-    0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
-    100% { transform: translate(-50%, -60px) scale(1.3); opacity: 0; }
-}
+.tile-empty { background: rgba(255,255,255,.3); box-shadow:none; border:1px dashed rgba(0,0,0,.06); pointer-events:none; }
+
+@keyframes popOut { 0%{transform:scale(1);opacity:1} 50%{transform:scale(1.25);opacity:.8} 100%{transform:scale(0);opacity:0} }
+.pop-out { animation: popOut .22s ease-out forwards; pointer-events:none; }
+@keyframes dropIn { 0%{transform:translateY(-20px);opacity:.7} 100%{transform:translateY(0);opacity:1} }
+.drop-in { animation: dropIn .22s cubic-bezier(.25,.46,.45,.94); }
+@keyframes floatUp { 0%{transform:translate(-50%,0) scale(.8);opacity:1} 100%{transform:translate(-50%,-60px) scale(1.3);opacity:0} }
 .score-float {
-    position: absolute;
-    font-weight: 800;
-    font-size: 1.5rem;
-    color: #ffffff;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    pointer-events: none;
-    z-index: 50;
-    animation: floatUp 0.75s ease-out forwards;
+    position:absolute; font-weight:800; font-size:1.4rem; color:#fff;
+    text-shadow:0 2px 6px rgba(0,0,0,.4); pointer-events:none; z-index:50;
+    animation: floatUp .75s ease-out forwards;
 }
-@keyframes hintShake {
-    0%, 100% { transform: scale(1) rotate(0deg); }
-    25% { transform: scale(1.1) rotate(-6deg); }
-    75% { transform: scale(1.1) rotate(6deg); }
-}
+@keyframes hintShake { 0%,100%{transform:scale(1) rotate(0)} 25%{transform:scale(1.1) rotate(-6deg)} 75%{transform:scale(1.1) rotate(6deg)} }
 .hint-active {
-    animation: hintShake 0.6s ease-in-out infinite;
-    box-shadow: 0 0 0 3px #facc15, 0 0 15px rgba(250, 204, 21, 0.8);
-    z-index: 20;
+    animation: hintShake .6s ease-in-out infinite;
+    box-shadow: 0 0 0 3px #facc15, 0 0 15px rgba(250,204,21,.8);
+    z-index:20;
 }
-.game-btn {
-    transition: all 0.15s ease;
-    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+
+/* 内页底部 3 个按钮热区（对应图里的位置） */
+.game-nav-btn {
+    position: absolute;
+    bottom: 3.2%;
+    width: 26.5%;
+    height: 6.8%;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 60;
 }
-.game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
-.level-btn { transition: transform 0.12s ease; }
-.level-btn:active { transform: scale(0.92); }
-#user-chip { transition: all 0.2s ease; }
+.game-nav-btn:active { transform: scale(.96); background: rgba(255,255,255,.12); }
+#hint-btn   { left: 4%; }
+#theme-btn  { left: 37%; }
+#restart-btn{ left: 70%; }
+
+/* 内页右上三个入口热区：头像、关卡、设置 */
+.top-avatar-btn {
+    position: absolute; left: 58.5%; top: 12%; width: 11.5%; height: 7%;
+    border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60;
+}
+#levels-btn {
+    position: absolute; left: 70.5%; top: 12%; width: 12.5%; height: 7%;
+    border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60;
+}
+#game-settings-btn {
+    position: absolute; left: 84.5%; top: 12%; width: 11%; height: 7%;
+    border: 0; background: transparent; border-radius: 14px; cursor: pointer; z-index: 60;
+}
+
+/* 弹窗通用 */
+.game-btn { transition: all .15s ease; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+.level-btn { transition: transform .12s ease; }
+.level-btn:active { transform: scale(.92); }
 .avatar-dot {
     width: 26px; height: 26px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
@@ -241,7 +243,10 @@ body {
 }
 </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4">
+<body>
+
+    <!-- 全局提示 -->
+    <div id="global-toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-black/75 text-white px-4 py-2 rounded-full text-sm font-bold z-[99] hidden"></div>
 
     <!-- ================= 封面页 ================= -->
     <div id="coverScreen">
@@ -254,8 +259,6 @@ body {
             <button class="gift-hotspot" id="gift-btn" aria-label="礼物（待开发）"></button>
         </div>
     </div>
-
-    <div id="global-toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-black/75 text-white px-4 py-2 rounded-full text-sm font-bold z-[99] hidden"></div>
 
     <!-- ================= 登录浮层 ================= -->
     <div id="loginScreen" class="hidden">
@@ -307,58 +310,40 @@ body {
         </div>
     </div>
 
-    <!-- ================= 游戏主页面 ================= -->
-    <div id="appScreen" class="w-full flex flex-col items-center hidden">
-        <div class="w-full max-w-[640px] flex flex-col gap-3 mb-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-indigo-900 tracking-tight flex items-center gap-2">
-                        <span>✨</span> 点击消消乐 <span id="level-badge" class="text-xs sm:text-sm bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">第 1 关</span>
-                    </h1>
-                    <p class="text-xs sm:text-sm text-indigo-600/80 font-medium">在限定步数内达到目标分数即可过关！</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button id="user-chip" class="game-btn hidden bg-white hover:bg-indigo-50 text-indigo-700 pl-1.5 pr-3 py-1.5 rounded-2xl border border-indigo-100 text-sm font-bold items-center gap-1.5" title="账号">
-                        <span id="user-avatar" class="avatar-dot bg-indigo-100 text-indigo-700">?</span>
-                        <span id="user-name" class="max-w-[70px] truncate">玩家</span>
-                    </button>
-                    <button id="levels-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-sm font-bold" title="选择关卡">🗺️ 关卡</button>
-                    <button id="game-settings-btn" class="game-btn bg-white hover:bg-indigo-50 text-indigo-700 p-2.5 rounded-2xl border border-indigo-100 text-lg" title="设置">⚙️</button>
-                </div>
+    <!-- ================= 游戏主页面（整张 game_bg.jpg 做底图） ================= -->
+    <div id="appScreen" class="hidden">
+        <div class="game-wrap">
+            <!-- 动态数字覆盖在图的空白框里 -->
+            <div class="dyn-level" id="level-badge">第 1 关</div>
+
+            <!-- 进度文本 -->
+            <div class="dyn-target" id="target-text">0 / 300</div>
+
+            <!-- 三张卡片里的数字 -->
+            <div class="card-score">
+                <div id="score-display" style="font-size:clamp(18px,4vw,28px);font-weight:900;color:#4a2a00;">0</div>
+            </div>
+            <div class="card-moves">
+                <div id="moves-display" style="font-size:clamp(18px,4vw,28px);font-weight:900;color:#b35400;">15</div>
+            </div>
+            <div class="card-best">
+                <div id="best-display" style="font-size:clamp(18px,4vw,28px);font-weight:900;color:#c23a6a;">第1关</div>
             </div>
 
-            <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 shadow-sm border border-white">
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-indigo-700">目标进度</span>
-                    <span id="target-text" class="text-pink-600">0 / 300</span>
-                </div>
-                <div class="w-full h-3 bg-indigo-100 rounded-full overflow-hidden">
-                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
-                </div>
-            </div>
+            <!-- 中间棋盘 -->
+            <div id="game-board"></div>
 
-            <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
-                    <div class="text-[10px] sm:text-xs font-semibold text-indigo-400 uppercase tracking-wider">当前得分</div>
-                    <div id="score-display" class="text-xl sm:text-2xl font-bold text-indigo-900">0</div>
-                </div>
-                <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
-                    <div class="text-[10px] sm:text-xs font-semibold text-amber-500 uppercase tracking-wider">剩余步数</div>
-                    <div id="moves-display" class="text-xl sm:text-2xl font-bold text-amber-600">15</div>
-                </div>
-                <div class="bg-white/80 backdrop-blur rounded-2xl p-2.5 sm:p-3 text-center shadow-sm border border-white">
-                    <div class="text-[10px] sm:text-xs font-semibold text-pink-400 uppercase tracking-wider">最高通关</div>
-                    <div id="best-display" class="text-xl sm:text-2xl font-bold text-pink-600">第1关</div>
-                </div>
-            </div>
-        </div>
+            <!-- 图里已有的按钮热区 -->
+            <button class="game-nav-btn" id="hint-btn" aria-label="提示一下"></button>
+            <button class="game-nav-btn" id="theme-btn" aria-label="切换图案"></button>
+            <button class="game-nav-btn" id="restart-btn" aria-label="重新开始"></button>
 
-        <div id="game-board" class="mb-5"></div>
-
-        <div class="w-full max-w-[640px] flex flex-wrap items-center justify-center gap-3 sm:flex-nowrap">
-            <button id="hint-btn" class="game-btn flex-1 min-w-[110px] bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2"><span>💡</span> 提示一下</button>
-            <button id="theme-btn" class="game-btn flex-1 min-w-[110px] bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2"><span>🎨</span> 切换图案</button>
-            <button id="restart-btn" class="game-btn flex-1 min-w-[110px] bg-rose-500 hover:bg-rose-400 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2"><span>🔄</span> 重新开始</button>
+            <button class="top-avatar-btn" id="user-chip" title="账号">
+                <span id="user-avatar" class="hidden">?</span>
+                <span id="user-name" class="hidden">玩家</span>
+            </button>
+            <button id="levels-btn" title="选择关卡"></button>
+            <button id="game-settings-btn" title="设置"></button>
         </div>
     </div>
 
@@ -428,7 +413,6 @@ const LEVELS = [
     { level: 12, target: 4200, moves: 30, colors: 5 },
 ];
 
-// 12 生肖图片主题（顺序对应：鼠、虎、兔、狗、猪、龙、鸡、牛、蛇、马、羊、猴）
 const IMAGE_THEME = [
     'tile_mouse.jpg',
     'tile_tiger.jpg',
@@ -522,7 +506,6 @@ function showGamePage() {
     document.getElementById('coverScreen').classList.add('hidden');
     document.getElementById('appScreen').classList.remove('hidden');
 }
-
 function showLoginPage() {
     document.getElementById('coverScreen').classList.remove('hidden');
     document.getElementById('appScreen').classList.add('hidden');
@@ -539,23 +522,13 @@ function startGameFromCover() {
     }
 }
 
-function openLogin() {
-    document.getElementById('loginScreen').classList.remove('hidden');
-}
-function closeLogin() {
-    document.getElementById('loginScreen').classList.add('hidden');
-}
+function openLogin() { document.getElementById('loginScreen').classList.remove('hidden'); }
+function closeLogin() { document.getElementById('loginScreen').classList.add('hidden'); }
 
 db.auth.onAuthStateChange(async (_event, session) => {
     if (session?.user) {
         const user = session.user;
-        currentUser = {
-            id: user.id,
-            username: user.email,
-            unlocked: 1,
-            bestScore: 0,
-            currentLevel: 0
-        };
+        currentUser = { id: user.id, username: user.email, unlocked: 1, bestScore: 0, currentLevel: 0 };
         hasLoggedInOnce = true;
         await loadProgress();
         applyUserToGame();
@@ -581,12 +554,7 @@ async function loadProgress() {
             currentUser.bestScore = data.best_score || 0;
             currentUser.currentLevel = data.current_level || 0;
         } else {
-            await db.from('profiles').insert({
-                id: currentUser.id,
-                unlocked: 1,
-                best_score: 0,
-                current_level: 0
-            });
+            await db.from('profiles').insert({ id: currentUser.id, unlocked: 1, best_score: 0, current_level: 0 });
         }
     } catch (e) { console.warn(e); }
 }
@@ -597,7 +565,6 @@ function syncProgressToUser(immediate = false) {
     if (unlockedLevel > currentUser.unlocked) currentUser.unlocked = unlockedLevel;
     if (score > currentUser.bestScore) currentUser.bestScore = score;
     currentUser.currentLevel = currentLevelIdx;
-
     clearTimeout(progressTimer);
     const send = async () => {
         try {
@@ -625,13 +592,8 @@ function updateUserUI() {
     const userName = document.getElementById('user-name');
     const userAvatar = document.getElementById('user-avatar');
     if (currentUser) {
-        userChip.classList.remove('hidden');
-        userChip.classList.add('flex');
         userName.textContent = currentUser.username;
         userAvatar.textContent = currentUser.username.slice(0, 1).toUpperCase();
-    } else {
-        userChip.classList.add('hidden');
-        userChip.classList.remove('flex');
     }
 }
 
@@ -645,13 +607,11 @@ const userChip = document.getElementById('user-chip');
 function openLoginModal() {
     if (currentUser) {
         loggedInName.textContent = currentUser.username;
-        loggedInProgress.textContent =
-            `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
+        loggedInProgress.textContent = `最高通关：第 ${currentUser.unlocked} 关 · 最高得分：${currentUser.bestScore}`;
     }
     loginOverlay.classList.remove('hidden');
     loginOverlay.classList.add('flex');
 }
-
 function closeLoginModal() {
     loginOverlay.classList.add('hidden');
     loginOverlay.classList.remove('flex');
@@ -664,12 +624,8 @@ logoutBtn.addEventListener('click', signOut);
 document.getElementById('start-game-btn').addEventListener('click', startGameFromCover);
 document.getElementById('open-login-link').addEventListener('click', openLogin);
 
-document.getElementById('trophy-btn').addEventListener('click', () => {
-    showGlobalToast('🏆 奖杯功能待开发');
-});
-document.getElementById('gift-btn').addEventListener('click', () => {
-    showGlobalToast('🎁 礼物功能待开发');
-});
+document.getElementById('trophy-btn').addEventListener('click', () => showGlobalToast('🏆 奖杯功能待开发'));
+document.getElementById('gift-btn').addEventListener('click', () => showGlobalToast('🎁 礼物功能待开发'));
 
 function openSettings() {
     document.getElementById('sound-toggle').checked = soundEnabled;
@@ -704,7 +660,6 @@ document.getElementById('volume-slider').addEventListener('input', (e) => {
 const boardEl = document.getElementById('game-board');
 const levelBadgeEl = document.getElementById('level-badge');
 const targetTextEl = document.getElementById('target-text');
-const progressBarEl = document.getElementById('progress-bar');
 const scoreEl = document.getElementById('score-display');
 const movesEl = document.getElementById('moves-display');
 const bestEl = document.getElementById('best-display');
@@ -787,18 +742,13 @@ function startLevel(idx) {
     score = 0;
     movesLeft = cfg.moves;
     isAnimating = false;
-
     for (let r = 0; r < ROWS; r++) {
         const row = [];
-        for (let c = 0; c < COLS; c++) {
-            row.push(Math.floor(Math.random() * cfg.colors));
-        }
+        for (let c = 0; c < COLS; c++) row.push(Math.floor(Math.random() * cfg.colors));
         board.push(row);
     }
-
     boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
     boardEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
-
     closeModal();
     closeLevelsModal();
     updateStats();
@@ -808,14 +758,12 @@ function startLevel(idx) {
 function renderBoard(animateDrop = false) {
     boardEl.innerHTML = '';
     const icons = THEMES[currentThemeIdx];
-
     for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
             const val = board[r][c];
             const tile = document.createElement('div');
             tile.dataset.r = r;
             tile.dataset.c = c;
-
             if (val === -1) {
                 tile.className = 'tile tile-empty';
             } else {
@@ -827,24 +775,11 @@ function renderBoard(animateDrop = false) {
                     tile.className = `tile tile-${val} ${animateDrop ? 'drop-in' : ''}`;
                     tile.textContent = item;
                 }
-
-                tile.addEventListener('mouseenter', () => {
-                    if (isAnimating) return;
-                    highlightGroup(r, c);
-                });
-                tile.addEventListener('mouseleave', () => clearHighlights());
-                tile.addEventListener('touchstart', () => {
-                    if (isAnimating) return;
-                    highlightGroup(r, c);
-                }, { passive: true });
-                tile.addEventListener('touchend', () => {
-                    setTimeout(clearHighlights, 150);
-                }, { passive: true });
-
-                tile.addEventListener('click', () => {
-                    initAudio();
-                    handleTileClick(r, c);
-                });
+                tile.addEventListener('mouseenter', () => { if (!isAnimating) highlightGroup(r, c); });
+                tile.addEventListener('mouseleave', clearHighlights);
+                tile.addEventListener('touchstart', () => { if (!isAnimating) highlightGroup(r, c); }, { passive: true });
+                tile.addEventListener('touchend', () => setTimeout(clearHighlights, 150), { passive: true });
+                tile.addEventListener('click', () => { initAudio(); handleTileClick(r, c); });
             }
             boardEl.appendChild(tile);
         }
@@ -854,19 +789,16 @@ function renderBoard(animateDrop = false) {
 function findConnectedGroup(startR, startC) {
     const target = board[startR][startC];
     if (target === -1) return [];
-
     const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
     const queue = [[startR, startC]];
     const group = [];
     visited[startR][startC] = true;
-    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
     while (queue.length > 0) {
         const [r, c] = queue.shift();
         group.push([r, c]);
         for (const [dr, dc] of dirs) {
-            const nr = r + dr;
-            const nc = c + dc;
+            const nr = r + dr, nc = c + dc;
             if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
                 if (!visited[nr][nc] && board[nr][nc] === target) {
                     visited[nr][nc] = true;
@@ -887,43 +819,31 @@ function highlightGroup(r, c) {
         if (el) el.classList.add('highlight');
     });
 }
-
 function clearHighlights() {
-    boardEl.querySelectorAll('.highlight, .hint-active').forEach(el => {
-        el.classList.remove('highlight', 'hint-active');
-    });
+    boardEl.querySelectorAll('.highlight, .hint-active').forEach(el => el.classList.remove('highlight', 'hint-active'));
 }
 
 function handleTileClick(r, c) {
     if (isAnimating) return;
     const group = findConnectedGroup(r, c);
-
     if (group.length < 2) {
         const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-        if (el) {
-            el.style.transform = 'scale(0.85)';
-            setTimeout(() => { el.style.transform = ''; }, 120);
-        }
+        if (el) { el.style.transform = 'scale(0.85)'; setTimeout(() => { el.style.transform = ''; }, 120); }
         return;
     }
-
     isAnimating = true;
     clearHighlights();
     movesLeft = Math.max(0, movesLeft - 1);
     playPopSound(group.length);
-
     const gainedScore = group.length * group.length * 5;
     score += gainedScore;
-
     const clickedEl = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
     if (clickedEl) showScoreFloat(clickedEl, `+${gainedScore}`);
-
     group.forEach(([gr, gc]) => {
         const el = boardEl.querySelector(`[data-r="${gr}"][data-c="${gc}"]`);
         if (el) el.classList.add('pop-out');
         board[gr][gc] = -1;
     });
-
     setTimeout(() => {
         applyGravityAndRefill();
         updateStats();
@@ -957,9 +877,7 @@ function applyGravityAndRefill() {
                 writeRow--;
             }
         }
-        for (let r = writeRow; r >= 0; r--) {
-            board[r][c] = Math.floor(Math.random() * cfg.colors);
-        }
+        for (let r = writeRow; r >= 0; r--) board[r][c] = Math.floor(Math.random() * cfg.colors);
     }
 }
 
@@ -970,8 +888,6 @@ function updateStats() {
     movesEl.textContent = movesLeft;
     bestEl.textContent = `第${unlockedLevel}关`;
     targetTextEl.textContent = `${score} / ${cfg.target}`;
-    const pct = Math.min(100, Math.round((score / cfg.target) * 100));
-    progressBarEl.style.width = `${pct}%`;
 }
 
 function findAnyValidMove() {
@@ -988,33 +904,27 @@ function findAnyValidMove() {
 
 function checkGameStatus() {
     const cfg = LEVELS[currentLevelIdx];
-
     if (score >= cfg.target) {
         const bonus = movesLeft * 20;
         score += bonus;
         updateStats();
-
         if (cfg.level >= unlockedLevel && cfg.level < LEVELS.length) {
             unlockedLevel = cfg.level + 1;
             localStorage.setItem('clickMatchUnlockedLevel', unlockedLevel);
         }
         syncProgressToUser(true);
-
         modalEmoji.textContent = cfg.level === LEVELS.length ? '👑' : '🎉';
         modalTitle.textContent = cfg.level === LEVELS.length ? '恭喜你全部通关！' : `第 ${cfg.level} 关过关！`;
         modalDesc.textContent = movesLeft > 0 ? `还剩 ${movesLeft} 步，太厉害了！` : '压哨达标，惊险过关！';
         modalBonus.textContent = `+${bonus} 剩余步数奖励！`;
         modalBonus.classList.toggle('hidden', bonus <= 0);
         modalScore.textContent = score;
-
         if (currentLevelIdx < LEVELS.length - 1) modalNextBtn.classList.remove('hidden');
         else modalNextBtn.classList.add('hidden');
-
         playWinSound();
         openModal();
         return;
     }
-
     if (movesLeft <= 0) {
         modalEmoji.textContent = '😢';
         modalTitle.textContent = '步数用完啦';
@@ -1026,13 +936,8 @@ function checkGameStatus() {
         openModal();
         return;
     }
-
     if (!findAnyValidMove()) {
-        for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-                board[r][c] = Math.floor(Math.random() * cfg.colors);
-            }
-        }
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) board[r][c] = Math.floor(Math.random() * cfg.colors);
         renderBoard(true);
     }
 }
@@ -1044,25 +949,18 @@ function openLevelsModal() {
         const isCurrent = idx === currentLevelIdx;
         const btn = document.createElement('button');
         btn.className = `level-btn rounded-2xl p-3 font-bold text-center border-2 ${
-            isCurrent
-                ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
-                : isUnlocked
-                    ? 'bg-indigo-50 text-indigo-800 border-indigo-100 hover:bg-indigo-100'
-                    : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-        }`;
+            isCurrent ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
+            : isUnlocked ? 'bg-indigo-50 text-indigo-800 border-indigo-100 hover:bg-indigo-100'
+            : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'}`;
         btn.innerHTML = isUnlocked
             ? `<div class="text-lg">${cfg.level}</div><div class="text-[10px] opacity-80">${cfg.target}分</div>`
             : `<div class="text-lg">🔒</div><div class="text-[10px]">${cfg.level}</div>`;
-        if (isUnlocked) btn.addEventListener('click', () => {
-            startLevel(idx);
-            closeLevelsModal();
-        });
+        if (isUnlocked) btn.addEventListener('click', () => { startLevel(idx); closeLevelsModal(); });
         levelsGrid.appendChild(btn);
     });
     levelsOverlay.classList.remove('hidden');
     levelsOverlay.classList.add('flex');
 }
-
 function closeLevelsModal() {
     levelsOverlay.classList.add('hidden');
     levelsOverlay.classList.remove('flex');
@@ -1076,7 +974,6 @@ function openModal() {
         modalContent.classList.add('scale-100', 'opacity-100');
     }, 20);
 }
-
 function closeModal() {
     modalContent.classList.remove('scale-100', 'opacity-100');
     modalContent.classList.add('scale-95', 'opacity-0');
@@ -1093,19 +990,15 @@ hintBtn.addEventListener('click', () => {
     if (isAnimating) return;
     clearHighlights();
     const group = findAnyValidMove();
-    if (group) {
-        group.forEach(([r, c]) => {
-            const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-            if (el) el.classList.add('hint-active');
-        });
-    }
+    if (group) group.forEach(([r, c]) => {
+        const el = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+        if (el) el.classList.add('hint-active');
+    });
 });
-
 themeBtn.addEventListener('click', () => {
     currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
     renderBoard(false);
 });
-
 restartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
 modalRestartBtn.addEventListener('click', () => startLevel(currentLevelIdx));
 modalNextBtn.addEventListener('click', () => startLevel(currentLevelIdx + 1));
